@@ -22,6 +22,7 @@
       --shadow: 0 20px 50px rgba(36, 54, 66, 0.08);
       --radius: 20px;
       --book-cover: #5180A1;
+      --danger: #a8383b;
     }
 
     body.dark-mode {
@@ -33,6 +34,7 @@
       --ink-muted: #9eb2be;
       --border: rgba(229, 216, 173, 0.12);
       --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      --danger: #e07a7d;
     }
 
     * {
@@ -112,7 +114,7 @@
       color: var(--ink-muted);
     }
 
-    .nav-book-btn {
+    .nav-pill-btn {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--ink);
@@ -124,8 +126,8 @@
       transition: background 0.2s ease;
     }
 
-    .nav-book-btn:hover,
-    .nav-book-btn.active-screen {
+    .nav-pill-btn:hover,
+    .nav-pill-btn.active-screen {
       background: var(--smalt-blue);
       border-color: var(--smalt-blue);
       color: #fff;
@@ -181,6 +183,80 @@
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= PROFILE GATE ================= */
+    .auth-card {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 10px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--smalt-blue);
+      color: #fff;
+    }
+
+    .saved-profiles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .saved-profile-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .saved-profile-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .saved-profile-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .saved-profile-email {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      min-height: 18px;
     }
 
     /* ================= SCREEN 1: SETUP ================= */
@@ -700,14 +776,6 @@
       margin: 0 auto;
     }
 
-    .summary-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
     .summary-stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1000,22 +1068,63 @@
       <span class="brand-dot"></span>
       <span>Study Nest</span>
     </div>
-    <div class="nav-actions">
+    <div class="nav-actions" id="signedInNav">
+      <div class="stat-pill">👤 <span id="activeProfileName">Guest</span></div>
       <div class="stat-pill">🔥 <span id="streakCount">0</span> streak</div>
       <div class="stat-pill hide-mobile">🌿 <span id="sessionCount">0</span> sessions</div>
-      <button class="nav-book-btn" id="openBookNavBtn">📖 Study Book (<span id="entryCountBadge">0</span>)</button>
-      <button class="icon-btn active-toggle" id="chimeBtn" title="Toggle Completion Chime">🔔</button>
+      <button class="nav-pill-btn" id="openBookNavBtn">📖 Study Book (<span id="entryCountBadge">0</span>)</button>
+      <button class="nav-pill-btn" id="logoutBtn" type="button">Switch Profile</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Soft Rain">🌧</button>
       <button class="icon-btn" id="themeBtn" title="Toggle Night Mode">🌙</button>
     </div>
   </header>
 
   <main class="main-wrap">
+    <!-- INTERFACE 0: INTERNAL PROFILE LOGIN / CREATE -->
+    <section class="screen active" id="authScreen">
+      <div class="card auth-card">
+        <h1 class="card-title">Study Nest Profiles</h1>
+        <p class="card-subtitle">Each email can register only one profile on this device.</p>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tabLoginBtn">Log In</button>
+          <button type="button" class="auth-tab" id="tabCreateBtn">Create Profile</button>
+        </div>
+
+        <div id="loginPanel">
+          <div class="field-group">
+            <div class="field-label"><span>Email address</span></div>
+            <input type="email" class="text-input" id="loginEmailInput" placeholder="you@example.com" />
+          </div>
+          <div class="error-msg" id="loginErrorMsg"></div>
+          <button type="button" class="btn-start" id="loginSubmitBtn">Enter Study Nest</button>
+
+          <div id="savedProfilesBlock" class="hidden" style="margin-top: 20px;">
+            <div class="field-label"><span>Existing profiles on this browser</span></div>
+            <div class="saved-profiles-list" id="savedProfilesList"></div>
+          </div>
+        </div>
+
+        <div id="createPanel" class="hidden">
+          <div class="field-group">
+            <div class="field-label"><span>Display name</span></div>
+            <input type="text" class="text-input" id="createNameInput" maxlength="28" placeholder="Your study name" />
+          </div>
+          <div class="field-group">
+            <div class="field-label"><span>Email address (1 profile per email)</span></div>
+            <input type="email" class="text-input" id="createEmailInput" placeholder="you@example.com" />
+          </div>
+          <div class="error-msg" id="createErrorMsg"></div>
+          <button type="button" class="btn-start" id="createSubmitBtn">Create & Start</button>
+        </div>
+      </div>
+    </section>
+
     <!-- INTERFACE 1: SETUP -->
-    <section class="screen active" id="setupScreen">
+    <section class="screen" id="setupScreen">
       <div class="setup-grid">
         <div class="card">
-          <h1 class="card-title">Welcome to Study Nest</h1>
+          <h1 class="card-title">Welcome back, <span id="welcomeName">Student</span></h1>
           <p class="card-subtitle">Choose Timer or Stopwatch and configure your breaks before starting.</p>
 
           <div class="segmented">
@@ -1122,13 +1231,8 @@
     <!-- INTERFACE 3: SESSION SUMMARY & JOURNAL ENTRY -->
     <section class="screen" id="summaryScreen">
       <div class="card summary-card">
-        <div class="summary-top-row">
-          <div>
-            <h2 class="card-title" id="summaryHeading">Session Complete</h2>
-            <p class="card-subtitle" id="summarySubtext" style="margin-bottom: 0;">Write a short note for your Study Book.</p>
-          </div>
-          <button class="small-btn" id="testChimeBtn" type="button">🔊 Test Chime</button>
-        </div>
+        <h2 class="card-title" id="summaryHeading">Session Complete</h2>
+        <p class="card-subtitle" id="summarySubtext">Write a short note for your Study Book.</p>
 
         <div class="summary-stats">
           <div class="summary-box">
@@ -1217,33 +1321,94 @@
 
   <script>
     const STORAGE_KEYS = {
-      stats: "studyNestStats",
-      todos: "studyNestTodos",
-      dark: "studyNestDarkMode",
-      book: "studyNestBookData"
+      profiles: "studyNestProfilesV6",
+      activeEmail: "studyNestActiveEmailV6",
+      dark: "studyNestDarkMode"
     };
 
-    let stats = JSON.parse(localStorage.getItem(STORAGE_KEYS.stats)) || {
-      sessions: 0,
-      streak: 0,
-      lastDate: null
-    };
-    let todos = JSON.parse(localStorage.getItem(STORAGE_KEYS.todos)) || [];
-    let bookData = JSON.parse(localStorage.getItem(STORAGE_KEYS.book)) || {
-      title: "My Study Book",
-      color: "#5180A1",
-      typewriter: true,
-      entries: []
-    };
+    // Name Maturity Filter (words & common phrases)
+    const BLOCKED_TERMS = [
+      "ass", "asshole", "bastard", "bitch", "bullshit", "cock", "crap", "cum",
+      "cunt", "dick", "douche", "dumbass", "fag", "faggot", "fuck", "fucking",
+      "idiot", "jerk", "motherfucker", "nigga", "nigger", "piss", "prick",
+      "pussy", "retard", "retarded", "shit", "shitty", "slut", "twat", "whore",
+      "kill yourself", "kys", "die alone", "piece of shit", "son of a bitch"
+    ];
 
-    // Session Config
+    function normalizeForMaturityCheck(raw) {
+      return raw
+        .toLowerCase()
+        .replace(/0/g, "o")
+        .replace(/1/g, "i")
+        .replace(/!/g, "i")
+        .replace(/3/g, "e")
+        .replace(/4/g, "a")
+        .replace(/@/g, "a")
+        .replace(/5/g, "s")
+        .replace(/\$/g, "s")
+        .replace(/7/g, "t")
+        .replace(/[^a-z\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function isNameAppropriate(name) {
+      const cleaned = normalizeForMaturityCheck(name);
+      if (!cleaned) return false;
+      const tokens = cleaned.split(" ");
+      for (const term of BLOCKED_TERMS) {
+        if (term.includes(" ")) {
+          if (cleaned.includes(term)) return false;
+        } else if (tokens.includes(term)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function normalizeEmail(email) {
+      return (email || "").trim().toLowerCase();
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    // Profiles Store (1 profile per email)
+    let profiles = JSON.parse(localStorage.getItem(STORAGE_KEYS.profiles)) || {};
+    let activeEmail = normalizeEmail(localStorage.getItem(STORAGE_KEYS.activeEmail));
+
+    function createDefaultUserState(name, email) {
+      return {
+        name,
+        email,
+        createdAt: new Date().toISOString(),
+        stats: { sessions: 0, streak: 0, lastDate: null },
+        todos: [],
+        book: {
+          title: `${name}'s Study Book`,
+          color: "#5180A1",
+          typewriter: true,
+          entries: []
+        }
+      };
+    }
+
+    function saveProfilesStore() {
+      localStorage.setItem(STORAGE_KEYS.profiles, JSON.stringify(profiles));
+    }
+
+    function getCurrentProfile() {
+      if (!activeEmail || !profiles[activeEmail]) return null;
+      return profiles[activeEmail];
+    }
+
+    // Session Config & Runtime State
     let mode = "timer"; // "timer" | "stopwatch"
     let focusMinutes = 50;
     let breakCountTotal = 2;
     let breakMinutes = 5;
-    let chimeEnabled = true;
 
-    // Runtime State
     let inBreak = false;
     let isPaused = false;
     let breaksRemaining = 2;
@@ -1257,7 +1422,7 @@
     let selectedMood = "✨ Deep Flow";
     let typingTimers = [];
 
-    // Shared Web Audio Context (unlocked on user interaction)
+    // Shared Audio Context (used only for ambient soft rain)
     let sharedAudioCtx = null;
     function getAudioContext() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1271,42 +1436,32 @@
       return sharedAudioCtx;
     }
 
-    function playChime(force = false) {
-      if (!chimeEnabled && !force) return;
-      try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        const doPlay = () => {
-          const now = ctx.currentTime;
-          const notes = [523.25, 783.99]; // C5 then G5 soft chime
-          notes.forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sine";
-            const startAt = now + idx * 0.22;
-            osc.frequency.setValueAtTime(freq, startAt);
-            gain.gain.setValueAtTime(0.001, startAt);
-            gain.gain.exponentialRampToValueAtTime(0.18, startAt + 0.04);
-            gain.gain.exponentialRampToValueAtTime(0.0008, startAt + 1.1);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(startAt);
-            osc.stop(startAt + 1.15);
-          });
-        };
-        if (ctx.state === "suspended") {
-          ctx.resume().then(doPlay).catch(() => {});
-        } else {
-          doPlay();
-        }
-      } catch (e) {}
-    }
-
     // Elements
+    const authScreen = document.getElementById("authScreen");
     const setupScreen = document.getElementById("setupScreen");
     const focusScreen = document.getElementById("focusScreen");
     const summaryScreen = document.getElementById("summaryScreen");
     const bookScreen = document.getElementById("bookScreen");
+
+    const signedInNav = document.getElementById("signedInNav");
+    const activeProfileName = document.getElementById("activeProfileName");
+    const welcomeName = document.getElementById("welcomeName");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    const tabCreateBtn = document.getElementById("tabCreateBtn");
+    const loginPanel = document.getElementById("loginPanel");
+    const createPanel = document.getElementById("createPanel");
+    const loginEmailInput = document.getElementById("loginEmailInput");
+    const loginErrorMsg = document.getElementById("loginErrorMsg");
+    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+    const savedProfilesBlock = document.getElementById("savedProfilesBlock");
+    const savedProfilesList = document.getElementById("savedProfilesList");
+
+    const createNameInput = document.getElementById("createNameInput");
+    const createEmailInput = document.getElementById("createEmailInput");
+    const createErrorMsg = document.getElementById("createErrorMsg");
+    const createSubmitBtn = document.getElementById("createSubmitBtn");
 
     const brandHomeBtn = document.getElementById("brandHomeBtn");
     const openBookNavBtn = document.getElementById("openBookNavBtn");
@@ -1340,7 +1495,6 @@
     const moodRow = document.getElementById("moodRow");
     const saveEntryBtn = document.getElementById("saveEntryBtn");
     const skipJournalBtn = document.getElementById("skipJournalBtn");
-    const testChimeBtn = document.getElementById("testChimeBtn");
 
     const bookCoverCard = document.getElementById("bookCoverCard");
     const bookDisplayTitle = document.getElementById("bookDisplayTitle");
@@ -1354,7 +1508,6 @@
     const clearBookBtn = document.getElementById("clearBookBtn");
     const backFromBookBtn = document.getElementById("backFromBookBtn");
 
-    const chimeBtn = document.getElementById("chimeBtn");
     const themeBtn = document.getElementById("themeBtn");
     const soundBtn = document.getElementById("soundBtn");
     const sessionCountEl = document.getElementById("sessionCount");
@@ -1370,19 +1523,151 @@
 
     // Screen Navigation
     function showScreen(targetScreen) {
-      [setupScreen, focusScreen, summaryScreen, bookScreen].forEach((s) => s.classList.remove("active"));
+      if (!getCurrentProfile() && targetScreen !== authScreen) {
+        targetScreen = authScreen;
+      }
+      [authScreen, setupScreen, focusScreen, summaryScreen, bookScreen].forEach((s) => s.classList.remove("active"));
       targetScreen.classList.add("active");
       openBookNavBtn.classList.toggle("active-screen", targetScreen === bookScreen);
+      signedInNav.classList.toggle("hidden", targetScreen === authScreen);
     }
 
+    // Profile Auth UI
+    function setAuthTab(tabName) {
+      const isLogin = tabName === "login";
+      tabLoginBtn.classList.toggle("active", isLogin);
+      tabCreateBtn.classList.toggle("active", !isLogin);
+      loginPanel.classList.toggle("hidden", !isLogin);
+      createPanel.classList.toggle("hidden", isLogin);
+      loginErrorMsg.textContent = "";
+      createErrorMsg.textContent = "";
+    }
+
+    tabLoginBtn.addEventListener("click", () => setAuthTab("login"));
+    tabCreateBtn.addEventListener("click", () => setAuthTab("create"));
+
+    function renderSavedProfiles() {
+      const list = Object.values(profiles);
+      if (!list.length) {
+        savedProfilesBlock.classList.add("hidden");
+        return;
+      }
+      savedProfilesBlock.classList.remove("hidden");
+      savedProfilesList.innerHTML = "";
+      list.forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "saved-profile-item";
+
+        const meta = document.createElement("div");
+        meta.className = "saved-profile-meta";
+        const nameEl = document.createElement("span");
+        nameEl.className = "saved-profile-name";
+        nameEl.textContent = p.name;
+        const emailEl = document.createElement("span");
+        emailEl.className = "saved-profile-email";
+        emailEl.textContent = p.email;
+        meta.append(nameEl, emailEl);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "small-btn";
+        btn.textContent = "Log In";
+        btn.addEventListener("click", () => loginWithEmail(p.email));
+
+        row.append(meta, btn);
+        savedProfilesList.appendChild(row);
+      });
+    }
+
+    function syncProfileUI() {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      activeProfileName.textContent = profile.name;
+      welcomeName.textContent = profile.name;
+      applyBookTheme();
+      updateBookCounters();
+      renderStats();
+      renderTodos();
+    }
+
+    function loginWithEmail(rawEmail) {
+      const email = normalizeEmail(rawEmail);
+      if (!isValidEmail(email)) {
+        loginErrorMsg.textContent = "Please enter a valid email address.";
+        return;
+      }
+      if (!profiles[email]) {
+        loginErrorMsg.textContent = "No profile found with this email. Switch to Create Profile.";
+        return;
+      }
+      activeEmail = email;
+      localStorage.setItem(STORAGE_KEYS.activeEmail, email);
+      loginErrorMsg.textContent = "";
+      loginEmailInput.value = "";
+      syncProfileUI();
+      showScreen(setupScreen);
+    }
+
+    loginSubmitBtn.addEventListener("click", () => loginWithEmail(loginEmailInput.value));
+    loginEmailInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loginWithEmail(loginEmailInput.value);
+    });
+
+    createSubmitBtn.addEventListener("click", () => {
+      const name = createNameInput.value.trim().replace(/\s+/g, " ");
+      const email = normalizeEmail(createEmailInput.value);
+
+      if (name.length < 2) {
+        createErrorMsg.textContent = "Name must be at least 2 characters long.";
+        return;
+      }
+      if (!isNameAppropriate(name)) {
+        createErrorMsg.textContent = "Please choose an appropriate, respectful display name.";
+        return;
+      }
+      if (!isValidEmail(email)) {
+        createErrorMsg.textContent = "Please enter a valid email address.";
+        return;
+      }
+      if (profiles[email]) {
+        createErrorMsg.textContent = "A profile already exists for this email. Only 1 profile is allowed per email.";
+        return;
+      }
+
+      profiles[email] = createDefaultUserState(name, email);
+      saveProfilesStore();
+      activeEmail = email;
+      localStorage.setItem(STORAGE_KEYS.activeEmail, email);
+
+      createErrorMsg.textContent = "";
+      createNameInput.value = "";
+      createEmailInput.value = "";
+      renderSavedProfiles();
+      syncProfileUI();
+      showScreen(setupScreen);
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      clearInterval(tickInterval);
+      inBreak = false;
+      isPaused = false;
+      document.body.classList.remove("break-active");
+      activeEmail = "";
+      localStorage.removeItem(STORAGE_KEYS.activeEmail);
+      renderSavedProfiles();
+      setAuthTab("login");
+      showScreen(authScreen);
+    });
+
     brandHomeBtn.addEventListener("click", () => {
-      if (focusScreen.classList.contains("active")) return;
+      if (!getCurrentProfile() || focusScreen.classList.contains("active")) return;
       showScreen(setupScreen);
     });
 
     openBookNavBtn.addEventListener("click", () => {
-      if (focusScreen.classList.contains("active")) return;
-      renderBookEntries(bookData.typewriter);
+      const profile = getCurrentProfile();
+      if (!profile || focusScreen.classList.contains("active")) return;
+      renderBookEntries(profile.book.typewriter);
       showScreen(bookScreen);
     });
 
@@ -1399,7 +1684,7 @@
       progressBar.style.strokeDashoffset = circumference * (1 - clamped);
     }
 
-    // Theme & Sound Controls
+    // Theme & Ambient Sound Controls
     if (localStorage.getItem(STORAGE_KEYS.dark) === "true") {
       document.body.classList.add("dark-mode");
       themeBtn.textContent = "☀️";
@@ -1410,15 +1695,6 @@
       themeBtn.textContent = isDark ? "☀️" : "🌙";
       localStorage.setItem(STORAGE_KEYS.dark, isDark);
     });
-
-    chimeBtn.addEventListener("click", () => {
-      chimeEnabled = !chimeEnabled;
-      chimeBtn.classList.toggle("active-toggle", chimeEnabled);
-      chimeBtn.textContent = chimeEnabled ? "🔔" : "🔕";
-      if (chimeEnabled) playChime(true);
-    });
-
-    testChimeBtn.addEventListener("click", () => playChime(true));
 
     let rainNode = null;
     let soundOn = false;
@@ -1458,6 +1734,9 @@
 
     // Stats & Desk Plant
     function renderStats() {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      const stats = profile.stats;
       sessionCountEl.textContent = stats.sessions;
       streakCountEl.textContent = stats.streak;
       const pot = `<path d="M26 50 H54 L50 66 H30 Z" fill="#E0B973" stroke="#5180A1" stroke-width="2"/>`;
@@ -1489,6 +1768,9 @@
     }
 
     function recordCompletedSession() {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      const stats = profile.stats;
       const today = new Date().toDateString();
       if (stats.lastDate !== today) {
         const yesterday = new Date(Date.now() - 86400000).toDateString();
@@ -1496,12 +1778,15 @@
         stats.lastDate = today;
       }
       stats.sessions += 1;
-      localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(stats));
+      saveProfilesStore();
       renderStats();
     }
 
     // Todos
     function renderTodos() {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      const todos = profile.todos;
       todoList.innerHTML = "";
       let done = 0;
       todos.forEach((t, i) => {
@@ -1514,7 +1799,7 @@
         left.querySelector("span").textContent = t.text;
         left.addEventListener("click", () => {
           todos[i].done = !todos[i].done;
-          localStorage.setItem(STORAGE_KEYS.todos, JSON.stringify(todos));
+          saveProfilesStore();
           renderTodos();
         });
         const del = document.createElement("button");
@@ -1522,7 +1807,7 @@
         del.textContent = "✕";
         del.addEventListener("click", () => {
           todos.splice(i, 1);
-          localStorage.setItem(STORAGE_KEYS.todos, JSON.stringify(todos));
+          saveProfilesStore();
           renderTodos();
         });
         li.append(left, del);
@@ -1533,11 +1818,13 @@
 
     todoForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      const profile = getCurrentProfile();
+      if (!profile) return;
       const text = todoInput.value.trim();
       if (!text) return;
-      todos.push({ text, done: false });
+      profile.todos.push({ text, done: false });
       todoInput.value = "";
-      localStorage.setItem(STORAGE_KEYS.todos, JSON.stringify(todos));
+      saveProfilesStore();
       renderTodos();
     });
 
@@ -1662,7 +1949,6 @@
           if (breakRemainingSec > 0) {
             breakRemainingSec--;
           } else {
-            playChime();
             inBreak = false;
             document.body.classList.remove("break-active");
           }
@@ -1671,7 +1957,6 @@
             if (focusRemainingSec > 0) {
               focusRemainingSec--;
             } else {
-              playChime();
               recordCompletedSession();
               showSummary(true);
               return;
@@ -1685,7 +1970,7 @@
     }
 
     beginSessionBtn.addEventListener("click", () => {
-      getAudioContext(); // Unlock audio on user gesture
+      if (!getCurrentProfile()) return;
       focusTotalSec = focusMinutes * 60;
       focusRemainingSec = focusTotalSec;
       stopwatchElapsedSec = 0;
@@ -1703,7 +1988,6 @@
     });
 
     takeBreakBtn.addEventListener("click", () => {
-      getAudioContext();
       if (inBreak) {
         inBreak = false;
         document.body.classList.remove("break-active");
@@ -1718,7 +2002,6 @@
     });
 
     pauseResumeBtn.addEventListener("click", () => {
-      getAudioContext();
       isPaused = !isPaused;
       updateFocusUI();
     });
@@ -1739,39 +2022,50 @@
       });
     });
 
-    function saveBookData() {
-      localStorage.setItem(STORAGE_KEYS.book, JSON.stringify(bookData));
-      entryCountBadge.textContent = bookData.entries.length;
-      bookEntryTotal.textContent = bookData.entries.length;
+    function updateBookCounters() {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      const count = profile.book.entries.length;
+      entryCountBadge.textContent = count;
+      bookEntryTotal.textContent = count;
     }
 
     function applyBookTheme() {
-      document.documentElement.style.setProperty("--book-cover", bookData.color);
-      bookDisplayTitle.textContent = bookData.title || "My Study Book";
-      bookNameInput.value = bookData.title;
-      typewriterToggle.checked = bookData.typewriter;
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      const book = profile.book;
+      document.documentElement.style.setProperty("--book-cover", book.color);
+      bookDisplayTitle.textContent = book.title || `${profile.name}'s Study Book`;
+      bookNameInput.value = book.title;
+      typewriterToggle.checked = Boolean(book.typewriter);
       colorSwatches.querySelectorAll(".swatch-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.color.toLowerCase() === bookData.color.toLowerCase());
+        btn.classList.toggle("active", btn.dataset.color.toLowerCase() === book.color.toLowerCase());
       });
     }
 
     bookNameInput.addEventListener("input", () => {
-      bookData.title = bookNameInput.value.trim() || "My Study Book";
-      bookDisplayTitle.textContent = bookData.title;
-      saveBookData();
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      profile.book.title = bookNameInput.value.trim() || `${profile.name}'s Study Book`;
+      bookDisplayTitle.textContent = profile.book.title;
+      saveProfilesStore();
     });
 
     colorSwatches.querySelectorAll(".swatch-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        bookData.color = btn.dataset.color;
+        const profile = getCurrentProfile();
+        if (!profile) return;
+        profile.book.color = btn.dataset.color;
         applyBookTheme();
-        saveBookData();
+        saveProfilesStore();
       });
     });
 
     typewriterToggle.addEventListener("change", () => {
-      bookData.typewriter = typewriterToggle.checked;
-      saveBookData();
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      profile.book.typewriter = typewriterToggle.checked;
+      saveProfilesStore();
     });
 
     function clearTypingTimers() {
@@ -1796,14 +2090,18 @@
     }
 
     function renderBookEntries(animate = false) {
+      const profile = getCurrentProfile();
+      if (!profile) return;
       clearTypingTimers();
       entryList.innerHTML = "";
-      if (!bookData.entries.length) {
+      const entries = profile.book.entries;
+
+      if (!entries.length) {
         entryList.innerHTML = `<div class="empty-book">No entries yet. Complete a session and write a reflection to start your Study Book.</div>`;
         return;
       }
 
-      bookData.entries.forEach((entry, index) => {
+      entries.forEach((entry, index) => {
         const card = document.createElement("article");
         card.className = "entry-card";
 
@@ -1816,8 +2114,9 @@
         delBtn.className = "small-btn";
         delBtn.textContent = "Delete";
         delBtn.addEventListener("click", () => {
-          bookData.entries.splice(index, 1);
-          saveBookData();
+          entries.splice(index, 1);
+          saveProfilesStore();
+          updateBookCounters();
           renderBookEntries(false);
         });
         meta.append(leftMeta, delBtn);
@@ -1842,10 +2141,12 @@
     }
 
     saveEntryBtn.addEventListener("click", () => {
+      const profile = getCurrentProfile();
+      if (!profile) return;
       const noteText = journalInput.value.trim();
       const now = new Date();
       const dateStr = now.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-      bookData.entries.unshift({
+      profile.book.entries.unshift({
         dateStr,
         durationText: lastSessionSummary.durationText,
         breaksText: lastSessionSummary.breaksText,
@@ -1853,10 +2154,11 @@
         mood: selectedMood,
         note: noteText
       });
-      saveBookData();
-      renderBookEntries(bookData.typewriter);
+      saveProfilesStore();
+      updateBookCounters();
+      renderBookEntries(profile.book.typewriter);
       showScreen(bookScreen);
-      document.title = `${bookData.title} — Study Nest`;
+      document.title = `${profile.book.title} — Study Nest`;
     });
 
     skipJournalBtn.addEventListener("click", () => {
@@ -1869,13 +2171,17 @@
     });
 
     exportBookBtn.addEventListener("click", () => {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      const book = profile.book;
       const lines = [
-        `${bookData.title} — Exported from Study Nest`,
-        `Total Entries: ${bookData.entries.length}`,
+        `${book.title} — Exported from Study Nest`,
+        `Profile: ${profile.name} (${profile.email})`,
+        `Total Entries: ${book.entries.length}`,
         "========================================",
         ""
       ];
-      bookData.entries.forEach((e) => {
+      book.entries.forEach((e) => {
         lines.push(`${e.dateStr} | ${e.durationText} | ${e.mood}`);
         if (e.topic) lines.push(`Topic: ${e.topic}`);
         if (e.note) lines.push(e.note);
@@ -1885,23 +2191,28 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${(bookData.title || "study-book").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.txt`;
+      a.download = `${(book.title || "study-book").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.txt`;
       a.click();
       URL.revokeObjectURL(url);
     });
 
     clearBookBtn.addEventListener("click", () => {
-      if (!bookData.entries.length) return;
-      bookData.entries = [];
-      saveBookData();
+      const profile = getCurrentProfile();
+      if (!profile || !profile.book.entries.length) return;
+      profile.book.entries = [];
+      saveProfilesStore();
+      updateBookCounters();
       renderBookEntries(false);
     });
 
     // Init
-    applyBookTheme();
-    saveBookData();
-    renderStats();
-    renderTodos();
+    renderSavedProfiles();
+    if (getCurrentProfile()) {
+      syncProfileUI();
+      showScreen(setupScreen);
+    } else {
+      showScreen(authScreen);
+    }
   </script>
 </body>
 </html>
