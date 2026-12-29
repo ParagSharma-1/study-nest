@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loom & Leaf — Study Timer</title>
-  <meta name="description" content="A minimal, cozy, and focused Pomodoro timer and stopwatch with structured breaks and task tracking." />
+  <title>Study Nest — Focus Timer & Stopwatch</title>
+  <meta name="description" content="Study Nest is a calm, minimal study timer and stopwatch with structured breaks, session summaries, and task tracking." />
   <style>
     :root {
       --harvest-gold: #E0B973;
@@ -67,7 +67,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: opacity 0.3s ease;
     }
 
     .brand {
@@ -75,7 +74,7 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       letter-spacing: -0.01em;
       color: var(--smalt-blue);
     }
@@ -127,6 +126,12 @@
       background: var(--surface-alt);
     }
 
+    .icon-btn.active-toggle {
+      background: var(--sea-nymph);
+      border-color: var(--sea-nymph);
+      color: #fff;
+    }
+
     /* Main Container */
     .main-wrap {
       flex: 1;
@@ -142,7 +147,7 @@
     .screen {
       width: 100%;
       display: none;
-      animation: fadeIn 0.3s ease;
+      animation: fadeIn 0.28s ease;
     }
 
     .screen.active {
@@ -180,10 +185,9 @@
     .card-subtitle {
       font-size: 0.9rem;
       color: var(--ink-muted);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
-    /* Mode Segmented Control */
     .segmented {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -191,7 +195,7 @@
       border: 1px solid var(--border);
       padding: 5px;
       border-radius: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .seg-btn {
@@ -212,9 +216,8 @@
       box-shadow: 0 2px 8px rgba(81, 128, 161, 0.25);
     }
 
-    /* Form Controls */
     .field-group {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .field-label {
@@ -323,6 +326,26 @@
       text-align: center;
     }
 
+    .option-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .option-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--sea-nymph);
+      cursor: pointer;
+    }
+
     .intention-input {
       width: 100%;
       border: 1px solid var(--border);
@@ -350,7 +373,7 @@
       cursor: pointer;
       box-shadow: 0 4px 0 var(--harvest-gold-dark);
       transition: transform 0.1s ease, filter 0.15s ease;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .btn-start:hover {
@@ -362,7 +385,7 @@
       box-shadow: 0 2px 0 var(--harvest-gold-dark);
     }
 
-    /* Right Side Card: Plant & Tasks */
+    /* Right Card: Plant & Tasks */
     .side-card {
       display: flex;
       flex-direction: column;
@@ -574,7 +597,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Bottom Controls Only */
     .focus-bottom-bar {
       display: flex;
       flex-wrap: wrap;
@@ -626,7 +648,44 @@
       color: var(--ink-muted);
     }
 
-    /* Responsive Desktop & Mobile */
+    /* ================= SCREEN 3: SESSION SUMMARY ================= */
+    .summary-card {
+      max-width: 520px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .summary-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .summary-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .summary-box strong {
+      font-size: 1.25rem;
+      color: var(--smalt-blue);
+    }
+
+    body.dark-mode .summary-box strong {
+      color: var(--harvest-gold);
+    }
+
     @media (max-width: 780px) {
       .setup-grid {
         grid-template-columns: 1fr;
@@ -655,11 +714,12 @@
   <header class="navbar">
     <div class="brand">
       <span class="brand-dot"></span>
-      <span>Loom & Leaf</span>
+      <span>Study Nest</span>
     </div>
     <div class="nav-actions">
       <div class="stat-pill">🔥 <span id="streakCount">0</span> streak</div>
       <div class="stat-pill hide-mobile">🌿 <span id="sessionCount">0</span> sessions</div>
+      <button class="icon-btn active-toggle" id="chimeBtn" title="Toggle Completion Chime">🔔</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Soft Rain">🌧</button>
       <button class="icon-btn" id="themeBtn" title="Toggle Night Mode">🌙</button>
     </div>
@@ -670,8 +730,8 @@
     <section class="screen active" id="setupScreen">
       <div class="setup-grid">
         <div class="card">
-          <h1 class="card-title">Start a study session</h1>
-          <p class="card-subtitle">Pick your mode and set your break allowance before you begin.</p>
+          <h1 class="card-title">Welcome to Study Nest</h1>
+          <p class="card-subtitle">Choose Timer or Stopwatch and configure your breaks before starting.</p>
 
           <div class="segmented">
             <button class="seg-btn active" id="selectTimerBtn">Timer</button>
@@ -713,11 +773,16 @@
             </div>
           </div>
 
+          <div class="option-row">
+            <label for="autoStartBreakCheck">Start break timer immediately when tapped</label>
+            <input type="checkbox" id="autoStartBreakCheck" checked />
+          </div>
+
           <div class="field-group">
             <div class="field-label">
               <span>Session focus (optional)</span>
             </div>
-            <input type="text" class="intention-input" id="intentionInput" placeholder="e.g., Chapter 4 Physics notes" />
+            <input type="text" class="intention-input" id="intentionInput" placeholder="e.g., Organic chemistry practice" />
           </div>
 
           <button class="btn-start" id="beginSessionBtn">Start Session</button>
@@ -728,7 +793,7 @@
             <svg id="plantSvg" width="64" height="60" viewBox="0 0 80 70"></svg>
             <div class="plant-info">
               <h3 id="plantStage">Cozy Seed</h3>
-              <p id="plantDesc">Finish sessions to grow your desk plant.</p>
+              <p id="plantDesc">Finish sessions to grow your nest plant.</p>
             </div>
           </div>
 
@@ -768,24 +833,51 @@
         </div>
       </div>
     </section>
+
+    <!-- INTERFACE 3: SESSION SUMMARY -->
+    <section class="screen" id="summaryScreen">
+      <div class="card summary-card">
+        <h2 class="card-title" id="summaryHeading">Session Complete</h2>
+        <p class="card-subtitle" id="summarySubtext">Nice work staying focused in Study Nest.</p>
+
+        <div class="summary-stats">
+          <div class="summary-box">
+            <span>Focus Logged</span>
+            <strong id="summaryFocusTime">0m</strong>
+          </div>
+          <div class="summary-box">
+            <span>Breaks Used</span>
+            <strong id="summaryBreaksUsed">0 / 2</strong>
+          </div>
+        </div>
+
+        <button class="btn-start" id="backToSetupBtn">Back to Study Nest</button>
+      </div>
+    </section>
   </main>
 
   <script>
-    // Persisted Stats & Todos
-    let stats = JSON.parse(localStorage.getItem("cozyStudyStats")) || {
+    const STORAGE_KEYS = {
+      stats: "studyNestStats",
+      todos: "studyNestTodos",
+      dark: "studyNestDarkMode"
+    };
+
+    let stats = JSON.parse(localStorage.getItem(STORAGE_KEYS.stats)) || {
       sessions: 0,
       streak: 0,
       lastDate: null
     };
-    let todos = JSON.parse(localStorage.getItem("cozyStudyTodos")) || [];
+    let todos = JSON.parse(localStorage.getItem(STORAGE_KEYS.todos)) || [];
 
-    // Session Configuration
+    // Config
     let mode = "timer"; // "timer" | "stopwatch"
     let focusMinutes = 50;
     let breakCountTotal = 2;
     let breakMinutes = 5;
+    let chimeEnabled = true;
 
-    // Runtime State
+    // Runtime
     let inBreak = false;
     let isPaused = false;
     let breaksRemaining = 2;
@@ -799,6 +891,8 @@
     // Elements
     const setupScreen = document.getElementById("setupScreen");
     const focusScreen = document.getElementById("focusScreen");
+    const summaryScreen = document.getElementById("summaryScreen");
+
     const selectTimerBtn = document.getElementById("selectTimerBtn");
     const selectStopwatchBtn = document.getElementById("selectStopwatchBtn");
     const durationGroup = document.getElementById("durationGroup");
@@ -807,6 +901,7 @@
     const chips = document.querySelectorAll(".chip");
     const breakCountVal = document.getElementById("breakCountVal");
     const breakTimeVal = document.getElementById("breakTimeVal");
+    const autoStartBreakCheck = document.getElementById("autoStartBreakCheck");
     const intentionInput = document.getElementById("intentionInput");
     const beginSessionBtn = document.getElementById("beginSessionBtn");
 
@@ -818,6 +913,13 @@
     const endSessionBtn = document.getElementById("endSessionBtn");
     const progressBar = document.getElementById("progressBar");
 
+    const summaryHeading = document.getElementById("summaryHeading");
+    const summarySubtext = document.getElementById("summarySubtext");
+    const summaryFocusTime = document.getElementById("summaryFocusTime");
+    const summaryBreaksUsed = document.getElementById("summaryBreaksUsed");
+    const backToSetupBtn = document.getElementById("backToSetupBtn");
+
+    const chimeBtn = document.getElementById("chimeBtn");
     const themeBtn = document.getElementById("themeBtn");
     const soundBtn = document.getElementById("soundBtn");
     const sessionCountEl = document.getElementById("sessionCount");
@@ -831,7 +933,6 @@
     const todoList = document.getElementById("todoList");
     const taskCounter = document.getElementById("taskCounter");
 
-    // Progress Ring Setup
     const radius = 136;
     const circumference = 2 * Math.PI * radius;
     progressBar.style.strokeDasharray = circumference;
@@ -842,8 +943,7 @@
       progressBar.style.strokeDashoffset = circumference * (1 - clamped);
     }
 
-    // Theme Memory
-    if (localStorage.getItem("cozyDarkMode") === "true") {
+    if (localStorage.getItem(STORAGE_KEYS.dark) === "true") {
       document.body.classList.add("dark-mode");
       themeBtn.textContent = "☀️";
     }
@@ -851,7 +951,13 @@
       document.body.classList.toggle("dark-mode");
       const isDark = document.body.classList.contains("dark-mode");
       themeBtn.textContent = isDark ? "☀️" : "🌙";
-      localStorage.setItem("cozyDarkMode", isDark);
+      localStorage.setItem(STORAGE_KEYS.dark, isDark);
+    });
+
+    chimeBtn.addEventListener("click", () => {
+      chimeEnabled = !chimeEnabled;
+      chimeBtn.classList.toggle("active-toggle", chimeEnabled);
+      chimeBtn.textContent = chimeEnabled ? "🔔" : "🔕";
     });
 
     // Ambient Soft Rain
@@ -880,18 +986,17 @@
         gain.connect(audioCtx.destination);
         rainNode.start();
         soundOn = true;
-        soundBtn.style.background = "var(--sea-nymph)";
-        soundBtn.style.color = "#fff";
+        soundBtn.classList.add("active-toggle");
       } else {
         if (rainNode) rainNode.stop();
         if (audioCtx) audioCtx.close();
         soundOn = false;
-        soundBtn.style.background = "";
-        soundBtn.style.color = "";
+        soundBtn.classList.remove("active-toggle");
       }
     });
 
     function playChime() {
+      if (!chimeEnabled) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
@@ -907,7 +1012,6 @@
       } catch (e) {}
     }
 
-    // Plant & Stats
     function renderStats() {
       sessionCountEl.textContent = stats.sessions;
       streakCountEl.textContent = stats.streak;
@@ -934,7 +1038,7 @@
                  <ellipse cx="49" cy="32" rx="9" ry="4.5" transform="rotate(25 49 32)" fill="#78A39B"/>
                  <circle cx="40" cy="18" r="8" fill="#E0B973" stroke="#5180A1" stroke-width="2"/>`;
         plantStage.textContent = "Full Bloom";
-        plantDesc.textContent = "Your desk plant is thriving.";
+        plantDesc.textContent = "Your nest plant is thriving.";
       }
       plantSvg.innerHTML = plant + pot;
     }
@@ -947,11 +1051,10 @@
         stats.lastDate = today;
       }
       stats.sessions += 1;
-      localStorage.setItem("cozyStudyStats", JSON.stringify(stats));
+      localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(stats));
       renderStats();
     }
 
-    // Todos
     function renderTodos() {
       todoList.innerHTML = "";
       let done = 0;
@@ -965,7 +1068,7 @@
         left.querySelector("span").textContent = t.text;
         left.addEventListener("click", () => {
           todos[i].done = !todos[i].done;
-          localStorage.setItem("cozyStudyTodos", JSON.stringify(todos));
+          localStorage.setItem(STORAGE_KEYS.todos, JSON.stringify(todos));
           renderTodos();
         });
         const del = document.createElement("button");
@@ -973,7 +1076,7 @@
         del.textContent = "✕";
         del.addEventListener("click", () => {
           todos.splice(i, 1);
-          localStorage.setItem("cozyStudyTodos", JSON.stringify(todos));
+          localStorage.setItem(STORAGE_KEYS.todos, JSON.stringify(todos));
           renderTodos();
         });
         li.append(left, del);
@@ -988,11 +1091,11 @@
       if (!text) return;
       todos.push({ text, done: false });
       todoInput.value = "";
-      localStorage.setItem("cozyStudyTodos", JSON.stringify(todos));
+      localStorage.setItem(STORAGE_KEYS.todos, JSON.stringify(todos));
       renderTodos();
     });
 
-    // Setup Interface Logic
+    // Setup Controls
     selectTimerBtn.addEventListener("click", () => {
       mode = "timer";
       selectTimerBtn.classList.add("active");
@@ -1041,7 +1144,6 @@
       breakTimeVal.textContent = `${breakMinutes}m`;
     });
 
-    // Formatting
     function formatTime(sec) {
       const h = Math.floor(sec / 3600);
       const m = Math.floor((sec % 3600) / 60).toString().padStart(2, "0");
@@ -1051,17 +1153,17 @@
 
     function updateFocusUI() {
       if (inBreak) {
-        focusStatus.textContent = "Break Time — Rest your eyes";
+        focusStatus.textContent = isPaused ? "Break Paused" : "Break Time — Rest your eyes";
         focusDisplay.textContent = formatTime(breakRemainingSec);
-        document.title = `${formatTime(breakRemainingSec)} — Break`;
+        document.title = `${formatTime(breakRemainingSec)} — Break | Study Nest`;
         setRingProgress(breakRemainingSec / breakTotalSec);
-        takeBreakBtn.textContent = "Return to Focus";
+        takeBreakBtn.textContent = "Back to Focus";
         takeBreakBtn.disabled = false;
       } else {
         focusStatus.textContent = isPaused ? "Paused" : (mode === "timer" ? "Focus Mode" : "Stopwatch Focus");
         const val = mode === "timer" ? focusRemainingSec : stopwatchElapsedSec;
         focusDisplay.textContent = formatTime(val);
-        document.title = `${formatTime(val)} — Loom & Leaf`;
+        document.title = `${formatTime(val)} — Study Nest`;
         if (mode === "timer") {
           setRingProgress(focusRemainingSec / focusTotalSec);
         } else {
@@ -1081,6 +1183,29 @@
       pauseResumeBtn.textContent = isPaused ? "Resume" : "Pause";
     }
 
+    function showSummary(completed) {
+      clearInterval(tickInterval);
+      inBreak = false;
+      isPaused = false;
+      document.body.classList.remove("break-active");
+      focusScreen.classList.remove("active");
+      summaryScreen.classList.add("active");
+      document.title = "Session Summary — Study Nest";
+
+      const loggedSec = mode === "timer"
+        ? (completed ? focusTotalSec : Math.max(0, focusTotalSec - focusRemainingSec))
+        : stopwatchElapsedSec;
+      const loggedMin = Math.round(loggedSec / 60);
+      const breaksUsed = breakCountTotal - breaksRemaining;
+
+      summaryHeading.textContent = completed ? "Session Complete" : "Session Wrapped Up";
+      summarySubtext.textContent = intentionInput.value.trim()
+        ? `Focus topic: ${intentionInput.value.trim()}`
+        : "Your progress has been saved in Study Nest.";
+      summaryFocusTime.textContent = loggedSec > 0 && loggedMin === 0 ? `${loggedSec}s` : `${loggedMin}m`;
+      summaryBreaksUsed.textContent = `${breaksUsed} / ${breakCountTotal}`;
+    }
+
     function startTicker() {
       clearInterval(tickInterval);
       tickInterval = setInterval(() => {
@@ -1089,7 +1214,6 @@
           if (breakRemainingSec > 0) {
             breakRemainingSec--;
           } else {
-            // Break finished automatically -> back to focus
             playChime();
             inBreak = false;
             document.body.classList.remove("break-active");
@@ -1101,8 +1225,7 @@
             } else {
               playChime();
               recordCompletedSession();
-              clearInterval(tickInterval);
-              exitToSetup();
+              showSummary(true);
               return;
             }
           } else {
@@ -1113,17 +1236,6 @@
       }, 1000);
     }
 
-    function exitToSetup() {
-      clearInterval(tickInterval);
-      inBreak = false;
-      isPaused = false;
-      document.body.classList.remove("break-active");
-      focusScreen.classList.remove("active");
-      setupScreen.classList.add("active");
-      document.title = "Loom & Leaf — Study Timer";
-    }
-
-    // Start Session -> Switch to Interface 2
     beginSessionBtn.addEventListener("click", () => {
       focusTotalSec = focusMinutes * 60;
       focusRemainingSec = focusTotalSec;
@@ -1136,13 +1248,13 @@
 
       focusTaskLabel.textContent = intentionInput.value.trim();
       setupScreen.classList.remove("active");
+      summaryScreen.classList.remove("active");
       focusScreen.classList.add("active");
       document.body.classList.remove("break-active");
       updateFocusUI();
       startTicker();
     });
 
-    // Break Button (Starts real break countdown or returns early)
     takeBreakBtn.addEventListener("click", () => {
       if (inBreak) {
         inBreak = false;
@@ -1151,7 +1263,7 @@
         breaksRemaining--;
         breakRemainingSec = breakTotalSec;
         inBreak = true;
-        isPaused = false;
+        isPaused = !autoStartBreakCheck.checked;
         document.body.classList.add("break-active");
       }
       updateFocusUI();
@@ -1166,10 +1278,15 @@
       if (mode === "stopwatch" && stopwatchElapsedSec >= 60) {
         recordCompletedSession();
       }
-      exitToSetup();
+      showSummary(false);
     });
 
-    // Init
+    backToSetupBtn.addEventListener("click", () => {
+      summaryScreen.classList.remove("active");
+      setupScreen.classList.add("active");
+      document.title = "Study Nest — Focus Timer & Stopwatch";
+    });
+
     renderStats();
     renderTodos();
   </script>
