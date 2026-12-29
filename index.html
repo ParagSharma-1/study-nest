@@ -977,6 +977,10 @@
       background: var(--hampton);
     }
 
+    .small-btn.danger-btn {
+      color: var(--danger);
+    }
+
     .entry-list {
       display: flex;
       flex-direction: column;
@@ -1036,9 +1040,64 @@
       font-size: 0.9rem;
     }
 
+    /* ================= SCREEN 5: ADMIN PANEL ================= */
+    .admin-card {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .admin-section {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      margin-top: 18px;
+    }
+
+    .admin-section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .blocked-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .blocked-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .blocked-tag button {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     @media (max-width: 820px) {
       .setup-grid,
-      .book-layout {
+      .book-layout,
+      .admin-stats-grid {
         grid-template-columns: 1fr;
       }
 
@@ -1072,7 +1131,8 @@
       <div class="stat-pill">👤 <span id="activeProfileName">Guest</span></div>
       <div class="stat-pill">🔥 <span id="streakCount">0</span> streak</div>
       <div class="stat-pill hide-mobile">🌿 <span id="sessionCount">0</span> sessions</div>
-      <button class="nav-pill-btn" id="openBookNavBtn">📖 Study Book (<span id="entryCountBadge">0</span>)</button>
+      <button class="nav-pill-btn hidden" id="openAdminNavBtn" type="button">🛡️ Admin</button>
+      <button class="nav-pill-btn" id="openBookNavBtn" type="button">📖 Study Book (<span id="entryCountBadge">0</span>)</button>
       <button class="nav-pill-btn" id="logoutBtn" type="button">Switch Profile</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Soft Rain">🌧</button>
       <button class="icon-btn" id="themeBtn" title="Toggle Night Mode">🌙</button>
@@ -1317,23 +1377,76 @@
         </div>
       </div>
     </section>
+
+    <!-- INTERFACE 5: ADMIN PANEL (paragsharma110111@gmail.com) -->
+    <section class="screen" id="adminScreen">
+      <div class="card admin-card">
+        <div class="book-toolbar">
+          <div>
+            <h2 class="card-title" style="margin-bottom: 2px;">Study Nest Admin</h2>
+            <p class="card-subtitle" style="margin-bottom: 0;">Signed in as paragsharma110111@gmail.com</p>
+          </div>
+          <button type="button" class="small-btn" id="backFromAdminBtn">← Setup</button>
+        </div>
+
+        <div class="admin-stats-grid">
+          <div class="summary-box">
+            <span>Total Profiles</span>
+            <strong id="adminTotalProfiles">0</strong>
+          </div>
+          <div class="summary-box">
+            <span>Total Sessions</span>
+            <strong id="adminTotalSessions">0</strong>
+          </div>
+          <div class="summary-box">
+            <span>Blocked Terms</span>
+            <strong id="adminBlockedCount">0</strong>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h3 class="admin-section-title">Registered Profiles</h3>
+          <div class="saved-profiles-list" id="adminProfilesList"></div>
+        </div>
+
+        <div class="admin-section">
+          <h3 class="admin-section-title">Name Maturity Filter Terms</h3>
+          <form class="todo-form" id="addBlockedTermForm">
+            <input type="text" class="todo-input" id="newBlockedTermInput" placeholder="Add blocked word or phrase..." />
+            <button type="submit" class="todo-add">Add Term</button>
+          </form>
+          <div class="blocked-list" id="blockedTermsList"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
+    const ADMIN_EMAIL = "paragsharma110111@gmail.com";
+
     const STORAGE_KEYS = {
-      profiles: "studyNestProfilesV6",
-      activeEmail: "studyNestActiveEmailV6",
+      profiles: "studyNestProfilesV7",
+      activeEmail: "studyNestActiveEmailV7",
+      blockedTerms: "studyNestBlockedTermsV7",
       dark: "studyNestDarkMode"
     };
 
-    // Name Maturity Filter (words & common phrases)
-    const BLOCKED_TERMS = [
+    const DEFAULT_BLOCKED_TERMS = [
       "ass", "asshole", "bastard", "bitch", "bullshit", "cock", "crap", "cum",
       "cunt", "dick", "douche", "dumbass", "fag", "faggot", "fuck", "fucking",
       "idiot", "jerk", "motherfucker", "nigga", "nigger", "piss", "prick",
       "pussy", "retard", "retarded", "shit", "shitty", "slut", "twat", "whore",
       "kill yourself", "kys", "die alone", "piece of shit", "son of a bitch"
     ];
+
+    let blockedTerms = JSON.parse(localStorage.getItem(STORAGE_KEYS.blockedTerms));
+    if (!Array.isArray(blockedTerms) || !blockedTerms.length) {
+      blockedTerms = [...DEFAULT_BLOCKED_TERMS];
+    }
+
+    function saveBlockedTerms() {
+      localStorage.setItem(STORAGE_KEYS.blockedTerms, JSON.stringify(blockedTerms));
+    }
 
     function normalizeForMaturityCheck(raw) {
       return raw
@@ -1356,7 +1469,7 @@
       const cleaned = normalizeForMaturityCheck(name);
       if (!cleaned) return false;
       const tokens = cleaned.split(" ");
-      for (const term of BLOCKED_TERMS) {
+      for (const term of blockedTerms) {
         if (term.includes(" ")) {
           if (cleaned.includes(term)) return false;
         } else if (tokens.includes(term)) {
@@ -1372,6 +1485,10 @@
 
     function isValidEmail(email) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function isAdminUser(profile = getCurrentProfile()) {
+      return Boolean(profile && normalizeEmail(profile.email) === normalizeEmail(ADMIN_EMAIL));
     }
 
     // Profiles Store (1 profile per email)
@@ -1442,10 +1559,12 @@
     const focusScreen = document.getElementById("focusScreen");
     const summaryScreen = document.getElementById("summaryScreen");
     const bookScreen = document.getElementById("bookScreen");
+    const adminScreen = document.getElementById("adminScreen");
 
     const signedInNav = document.getElementById("signedInNav");
     const activeProfileName = document.getElementById("activeProfileName");
     const welcomeName = document.getElementById("welcomeName");
+    const openAdminNavBtn = document.getElementById("openAdminNavBtn");
     const logoutBtn = document.getElementById("logoutBtn");
 
     const tabLoginBtn = document.getElementById("tabLoginBtn");
@@ -1508,6 +1627,15 @@
     const clearBookBtn = document.getElementById("clearBookBtn");
     const backFromBookBtn = document.getElementById("backFromBookBtn");
 
+    const adminTotalProfiles = document.getElementById("adminTotalProfiles");
+    const adminTotalSessions = document.getElementById("adminTotalSessions");
+    const adminBlockedCount = document.getElementById("adminBlockedCount");
+    const adminProfilesList = document.getElementById("adminProfilesList");
+    const addBlockedTermForm = document.getElementById("addBlockedTermForm");
+    const newBlockedTermInput = document.getElementById("newBlockedTermInput");
+    const blockedTermsList = document.getElementById("blockedTermsList");
+    const backFromAdminBtn = document.getElementById("backFromAdminBtn");
+
     const themeBtn = document.getElementById("themeBtn");
     const soundBtn = document.getElementById("soundBtn");
     const sessionCountEl = document.getElementById("sessionCount");
@@ -1526,10 +1654,19 @@
       if (!getCurrentProfile() && targetScreen !== authScreen) {
         targetScreen = authScreen;
       }
-      [authScreen, setupScreen, focusScreen, summaryScreen, bookScreen].forEach((s) => s.classList.remove("active"));
+      if (targetScreen === adminScreen && !isAdminUser()) {
+        targetScreen = setupScreen;
+      }
+      [authScreen, setupScreen, focusScreen, summaryScreen, bookScreen, adminScreen].forEach((s) => {
+        s.classList.remove("active");
+      });
       targetScreen.classList.add("active");
       openBookNavBtn.classList.toggle("active-screen", targetScreen === bookScreen);
+      openAdminNavBtn.classList.toggle("active-screen", targetScreen === adminScreen);
       signedInNav.classList.toggle("hidden", targetScreen === authScreen);
+      if (targetScreen === adminScreen) {
+        renderAdminPanel();
+      }
     }
 
     // Profile Auth UI
@@ -1562,7 +1699,7 @@
         meta.className = "saved-profile-meta";
         const nameEl = document.createElement("span");
         nameEl.className = "saved-profile-name";
-        nameEl.textContent = p.name;
+        nameEl.textContent = isAdminUser(p) ? `${p.name} (Admin)` : p.name;
         const emailEl = document.createElement("span");
         emailEl.className = "saved-profile-email";
         emailEl.textContent = p.email;
@@ -1584,6 +1721,7 @@
       if (!profile) return;
       activeProfileName.textContent = profile.name;
       welcomeName.textContent = profile.name;
+      openAdminNavBtn.classList.toggle("hidden", !isAdminUser(profile));
       applyBookTheme();
       updateBookCounters();
       renderStats();
@@ -1671,7 +1809,106 @@
       showScreen(bookScreen);
     });
 
+    openAdminNavBtn.addEventListener("click", () => {
+      if (!isAdminUser() || focusScreen.classList.contains("active")) return;
+      showScreen(adminScreen);
+    });
+
     backFromBookBtn.addEventListener("click", () => showScreen(setupScreen));
+    backFromAdminBtn.addEventListener("click", () => showScreen(setupScreen));
+
+    // Admin Panel Logic
+    function renderAdminPanel() {
+      if (!isAdminUser()) return;
+      const allProfiles = Object.values(profiles);
+      const totalSessions = allProfiles.reduce((sum, p) => sum + ((p.stats && p.stats.sessions) || 0), 0);
+
+      adminTotalProfiles.textContent = allProfiles.length;
+      adminTotalSessions.textContent = totalSessions;
+      adminBlockedCount.textContent = blockedTerms.length;
+
+      adminProfilesList.innerHTML = "";
+      allProfiles.forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "saved-profile-item";
+
+        const meta = document.createElement("div");
+        meta.className = "saved-profile-meta";
+        const entriesCount = (p.book && p.book.entries && p.book.entries.length) || 0;
+        const sessCount = (p.stats && p.stats.sessions) || 0;
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "saved-profile-name";
+        nameEl.textContent = isAdminUser(p) ? `${p.name} (Admin)` : p.name;
+
+        const emailEl = document.createElement("span");
+        emailEl.className = "saved-profile-email";
+        emailEl.textContent = `${p.email} · ${sessCount} sessions · ${entriesCount} book entries`;
+
+        meta.append(nameEl, emailEl);
+
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.gap = "6px";
+
+        const switchBtn = document.createElement("button");
+        switchBtn.type = "button";
+        switchBtn.className = "small-btn";
+        switchBtn.textContent = "Open";
+        switchBtn.addEventListener("click", () => loginWithEmail(p.email));
+
+        actions.appendChild(switchBtn);
+
+        if (!isAdminUser(p)) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "small-btn danger-btn";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => {
+            delete profiles[normalizeEmail(p.email)];
+            saveProfilesStore();
+            renderSavedProfiles();
+            renderAdminPanel();
+          });
+          actions.appendChild(delBtn);
+        }
+
+        row.append(meta, actions);
+        adminProfilesList.appendChild(row);
+      });
+
+      blockedTermsList.innerHTML = "";
+      blockedTerms.forEach((term, idx) => {
+        const tag = document.createElement("span");
+        tag.className = "blocked-tag";
+        const label = document.createElement("span");
+        label.textContent = term;
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.textContent = "✕";
+        rm.title = "Remove term";
+        rm.addEventListener("click", () => {
+          blockedTerms.splice(idx, 1);
+          saveBlockedTerms();
+          renderAdminPanel();
+        });
+        tag.append(label, rm);
+        blockedTermsList.appendChild(tag);
+      });
+    }
+
+    addBlockedTermForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+      const term = newBlockedTermInput.value.trim().toLowerCase().replace(/\s+/g, " ");
+      if (!term) return;
+      if (!blockedTerms.includes(term)) {
+        blockedTerms.push(term);
+        saveBlockedTerms();
+      }
+      newBlockedTermInput.value = "";
+      renderAdminPanel();
+    });
 
     // Progress Ring
     const radius = 136;
