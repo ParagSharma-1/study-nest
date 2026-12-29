@@ -132,6 +132,9 @@
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .nav-pill-btn {
@@ -205,9 +208,9 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ================= PROFILE GATE & SWITCHER ================= */
+    /* ================= PROFILE GATE, SWITCHER & EDITOR ================= */
     .auth-card {
-      max-width: 520px;
+      max-width: 560px;
       margin: 0 auto;
     }
 
@@ -233,22 +236,23 @@
 
     .auth-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       background: var(--surface-alt);
       border: 1px solid var(--border);
       padding: 4px;
       border-radius: 12px;
       margin-bottom: 18px;
+      gap: 4px;
     }
 
     .auth-tab {
       border: none;
       background: transparent;
       color: var(--ink-muted);
-      padding: 10px;
+      padding: 9px 8px;
       border-radius: 9px;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
 
@@ -279,10 +283,18 @@
       border-color: var(--sea-nymph);
     }
 
+    .saved-profile-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
     .saved-profile-meta {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
 
     .saved-profile-name {
@@ -293,6 +305,7 @@
     .saved-profile-email {
       font-size: 0.78rem;
       color: var(--ink-muted);
+      word-break: break-all;
     }
 
     .active-tag {
@@ -302,9 +315,95 @@
       background: rgba(120, 163, 155, 0.18);
       padding: 4px 9px;
       border-radius: 99px;
+      white-space: nowrap;
     }
 
     body.dark-mode .active-tag {
+      color: var(--sea-nymph);
+    }
+
+    .pfp-editor-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .pfp-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pfp-large-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .pfp-large-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pfp-upload-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .avatar-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .avatar-option {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .avatar-option:hover {
+      transform: scale(1.06);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--smalt-blue);
+      box-shadow: 0 0 0 2px rgba(81, 128, 161, 0.25);
+    }
+
+    .status-msg {
+      color: var(--sea-nymph-dark);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+
+    body.dark-mode .status-msg {
       color: var(--sea-nymph);
     }
 
@@ -1353,53 +1452,83 @@
       <span>Study Nest</span>
     </div>
     <div class="nav-actions" id="signedInNav">
-      <div class="stat-pill">👤 <span id="activeProfileName">Student</span></div>
+      <div class="stat-pill"><span id="navAvatarBadge">🌿</span> <span id="activeProfileName">Student</span></div>
       <div class="stat-pill">🔥 <span id="streakCount">0</span> streak</div>
       <div class="stat-pill hide-mobile">🌿 <span id="sessionCount">0</span> sessions</div>
       <button class="nav-pill-btn hidden" id="openAdminNavBtn" type="button">🛡️ Admin</button>
       <button class="nav-pill-btn" id="openBookNavBtn" type="button">📖 Study Book (<span id="entryCountBadge">0</span>)</button>
-      <button class="nav-pill-btn" id="openSwitcherBtn" type="button">Switch / Add Profile</button>
+      <button class="nav-pill-btn" id="openSwitcherBtn" type="button">Profiles &amp; PFP</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Soft Rain">🌧</button>
       <button class="icon-btn" id="themeBtn" title="Toggle Night Mode">🌙</button>
     </div>
   </header>
 
   <main class="main-wrap">
-    <!-- INTERFACE 0: PROFILE SWITCHER & ADD PROFILE -->
+    <!-- INTERFACE 0: PROFILE SWITCHER, EDIT NAME & PFP, AND ADD PROFILE -->
     <section class="screen active" id="authScreen">
       <div class="card auth-card">
         <div class="screen-top-bar">
           <div>
-            <div class="section-eyebrow">Account Access</div>
+            <div class="section-eyebrow">Account &amp; Identity</div>
             <h1 class="card-title" style="margin-bottom: 4px;">Profiles</h1>
-            <p class="card-subtitle" style="margin-bottom: 0;">Search, switch between profiles, or add a new one (1 profile per email).</p>
+            <p class="card-subtitle" style="margin-bottom: 0;">Change your name and PFP anytime, switch accounts, or add a new profile.</p>
           </div>
           <button type="button" class="small-btn hidden" id="backFromAuthBtn">← Back</button>
         </div>
 
-        <div id="savedProfilesBlock" class="hidden" style="margin-top: 14px;">
-          <div class="field-label"><span>Registered accounts on this browser</span></div>
-          <div class="search-row">
-            <input type="search" class="todo-input" id="profileSearchInput" placeholder="Search by name or email..." autocomplete="off" />
-            <button type="button" class="small-btn" id="clearProfileSearchBtn">Clear</button>
-          </div>
-          <div class="saved-profiles-list" id="savedProfilesList"></div>
-        </div>
-
-        <div class="auth-tabs" style="margin-top: 16px;">
-          <button type="button" class="auth-tab active" id="tabLoginBtn">Switch by Email</button>
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tabEditBtn">Edit Name &amp; PFP</button>
+          <button type="button" class="auth-tab" id="tabLoginBtn">Switch Profile</button>
           <button type="button" class="auth-tab" id="tabCreateBtn">+ Add Profile</button>
         </div>
 
-        <div id="loginPanel">
+        <!-- TAB 0: EDIT CURRENT PROFILE NAME & PFP REPEATEDLY -->
+        <div id="editPanel">
+          <div class="pfp-editor-box">
+            <div class="field-label"><span>Profile Picture (PFP)</span></div>
+            <div class="pfp-preview-row">
+              <div class="pfp-large-badge" id="editPfpPreview">🌿</div>
+              <div class="pfp-upload-controls">
+                <label class="small-btn" style="cursor: pointer;">
+                  Upload Photo (&lt; 250 KB)
+                  <input type="file" id="pfpFileInput" accept="image/*" class="hidden" />
+                </label>
+                <button type="button" class="small-btn" id="resetPresetPfpBtn">Use Emoji</button>
+              </div>
+            </div>
+            <div class="avatar-grid" id="presetAvatarGrid"></div>
+          </div>
+
           <div class="field-group">
-            <div class="field-label"><span>Email address</span></div>
+            <div class="field-label"><span>Display name (change anytime)</span></div>
+            <input type="text" class="text-input" id="editNameInput" maxlength="28" placeholder="Enter display name..." />
+          </div>
+
+          <div class="error-msg" id="editErrorMsg"></div>
+          <div class="status-msg" id="editStatusMsg"></div>
+          <button type="button" class="btn-start" id="saveIdentityBtn">Save Name &amp; PFP</button>
+        </div>
+
+        <!-- TAB 1: SWITCH PROFILE & SEARCH -->
+        <div id="loginPanel" class="hidden">
+          <div id="savedProfilesBlock" class="hidden">
+            <div class="field-label"><span>Registered accounts on this browser</span></div>
+            <div class="search-row">
+              <input type="search" class="todo-input" id="profileSearchInput" placeholder="Search by name or email..." autocomplete="off" />
+              <button type="button" class="small-btn" id="clearProfileSearchBtn">Clear</button>
+            </div>
+            <div class="saved-profiles-list" id="savedProfilesList"></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Switch by email address</span></div>
             <input type="email" class="text-input" id="loginEmailInput" placeholder="you@example.com" />
           </div>
           <div class="error-msg" id="loginErrorMsg"></div>
           <button type="button" class="btn-start" id="loginSubmitBtn">Switch to Profile</button>
         </div>
 
+        <!-- TAB 2: ADD PROFILE -->
         <div id="createPanel" class="hidden">
           <div class="field-group">
             <div class="field-label"><span>Display name</span></div>
@@ -1410,7 +1539,7 @@
             <input type="email" class="text-input" id="createEmailInput" placeholder="you@example.com" />
           </div>
           <div class="error-msg" id="createErrorMsg"></div>
-          <button type="button" class="btn-start" id="createSubmitBtn">Create & Switch</button>
+          <button type="button" class="btn-start" id="createSubmitBtn">Create &amp; Switch</button>
         </div>
       </div>
     </section>
@@ -1705,6 +1834,7 @@
 
   <script>
     const ADMIN_EMAIL = "paragsharma110111@gmail.com";
+    const PRESET_AVATARS = ["🌿", "📚", "🦉", "☕", "🌙", "✨"];
 
     const STORAGE_KEYS = {
       profiles: "studyNestProfilesV9",
@@ -1794,6 +1924,9 @@
     let activeEmail = normalizeEmail(localStorage.getItem(STORAGE_KEYS.activeEmail));
 
     function ensureProfileAnalytics(profile) {
+      if (!profile.avatar || typeof profile.avatar !== "string") {
+        profile.avatar = "🌿";
+      }
       if (!profile.stats) {
         profile.stats = { sessions: 0, streak: 0, lastDate: null };
       }
@@ -1825,6 +1958,7 @@
       return {
         name,
         email,
+        avatar: "🌿",
         createdAt: new Date().toISOString(),
         dailyGoalMinutes: 120,
         activityByDate: {},
@@ -1849,6 +1983,25 @@
       return profiles[activeEmail];
     }
 
+    function renderAvatarBadge(el, avatarVal, sizePx = 20) {
+      el.innerHTML = "";
+      const val = (avatarVal || "🌿").trim();
+      if (val.startsWith("data:image/")) {
+        const img = document.createElement("img");
+        img.src = val;
+        img.alt = "Profile picture";
+        img.style.width = `${sizePx}px`;
+        img.style.height = `${sizePx}px`;
+        img.style.borderRadius = "50%";
+        img.style.objectFit = "cover";
+        img.style.verticalAlign = "middle";
+        img.style.flexShrink = "0";
+        el.appendChild(img);
+      } else {
+        el.textContent = val;
+      }
+    }
+
     // Session Config & Runtime State
     let mode = "timer"; // "timer" | "stopwatch"
     let focusMinutes = 50;
@@ -1867,6 +2020,7 @@
     let lastSessionSummary = { durationText: "0m", breaksText: "0 / 0", topic: "" };
     let selectedMood = "✨ Deep Flow";
     let typingTimers = [];
+    let draftAvatar = "🌿";
 
     // Shared Audio Context (used only for ambient soft rain)
     let sharedAudioCtx = null;
@@ -1894,6 +2048,7 @@
     let screenHistory = [];
 
     const signedInNav = document.getElementById("signedInNav");
+    const navAvatarBadge = document.getElementById("navAvatarBadge");
     const activeProfileName = document.getElementById("activeProfileName");
     const welcomeName = document.getElementById("welcomeName");
     const openAdminNavBtn = document.getElementById("openAdminNavBtn");
@@ -1901,10 +2056,22 @@
     const backFromAuthBtn = document.getElementById("backFromAuthBtn");
     const backFromSummaryBtn = document.getElementById("backFromSummaryBtn");
 
+    const tabEditBtn = document.getElementById("tabEditBtn");
     const tabLoginBtn = document.getElementById("tabLoginBtn");
     const tabCreateBtn = document.getElementById("tabCreateBtn");
+    const editPanel = document.getElementById("editPanel");
     const loginPanel = document.getElementById("loginPanel");
     const createPanel = document.getElementById("createPanel");
+
+    const editPfpPreview = document.getElementById("editPfpPreview");
+    const presetAvatarGrid = document.getElementById("presetAvatarGrid");
+    const pfpFileInput = document.getElementById("pfpFileInput");
+    const resetPresetPfpBtn = document.getElementById("resetPresetPfpBtn");
+    const editNameInput = document.getElementById("editNameInput");
+    const editErrorMsg = document.getElementById("editErrorMsg");
+    const editStatusMsg = document.getElementById("editStatusMsg");
+    const saveIdentityBtn = document.getElementById("saveIdentityBtn");
+
     const loginEmailInput = document.getElementById("loginEmailInput");
     const loginErrorMsg = document.getElementById("loginErrorMsg");
     const loginSubmitBtn = document.getElementById("loginSubmitBtn");
@@ -2026,6 +2193,7 @@
       backFromAuthBtn.classList.toggle("hidden", !hasProfile);
 
       if (targetScreen === authScreen) {
+        loadEditFormFromCurrentProfile();
         renderSavedProfiles();
       } else if (targetScreen === adminScreen) {
         renderAdminPanel();
@@ -2050,19 +2218,124 @@
       showScreen(fallbackScreen, { pushHistory: false });
     }
 
-    // Profile Switcher, Search & Add Profile UI
+    // Profile Tabs (Edit Name & PFP / Switch Profile / Add Profile)
     function setAuthTab(tabName) {
-      const isLogin = tabName === "login";
-      tabLoginBtn.classList.toggle("active", isLogin);
-      tabCreateBtn.classList.toggle("active", !isLogin);
-      loginPanel.classList.toggle("hidden", !isLogin);
-      createPanel.classList.toggle("hidden", isLogin);
+      const hasProfile = Boolean(getCurrentProfile());
+      const resolvedTab = (!hasProfile && tabName === "edit") ? "create" : tabName;
+
+      tabEditBtn.classList.toggle("hidden", !hasProfile);
+      tabEditBtn.classList.toggle("active", resolvedTab === "edit");
+      tabLoginBtn.classList.toggle("active", resolvedTab === "login");
+      tabCreateBtn.classList.toggle("active", resolvedTab === "create");
+
+      editPanel.classList.toggle("hidden", resolvedTab !== "edit");
+      loginPanel.classList.toggle("hidden", resolvedTab !== "login");
+      createPanel.classList.toggle("hidden", resolvedTab !== "create");
+
+      editErrorMsg.textContent = "";
+      editStatusMsg.textContent = "";
       loginErrorMsg.textContent = "";
       createErrorMsg.textContent = "";
+
+      if (resolvedTab === "edit") {
+        loadEditFormFromCurrentProfile();
+      } else if (resolvedTab === "login") {
+        renderSavedProfiles();
+      }
     }
 
+    tabEditBtn.addEventListener("click", () => setAuthTab("edit"));
     tabLoginBtn.addEventListener("click", () => setAuthTab("login"));
     tabCreateBtn.addEventListener("click", () => setAuthTab("create"));
+
+    function renderPresetAvatarButtons() {
+      presetAvatarGrid.innerHTML = "";
+      PRESET_AVATARS.forEach((emoji) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "avatar-option";
+        btn.textContent = emoji;
+        btn.classList.toggle("selected", draftAvatar === emoji);
+        btn.addEventListener("click", () => {
+          draftAvatar = emoji;
+          renderPresetAvatarButtons();
+          renderAvatarBadge(editPfpPreview, draftAvatar, 52);
+          editErrorMsg.textContent = "";
+        });
+        presetAvatarGrid.appendChild(btn);
+      });
+    }
+
+    function loadEditFormFromCurrentProfile() {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      editNameInput.value = profile.name || "";
+      draftAvatar = profile.avatar || "🌿";
+      renderPresetAvatarButtons();
+      renderAvatarBadge(editPfpPreview, draftAvatar, 52);
+    }
+
+    pfpFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      pfpFileInput.value = "";
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        editErrorMsg.textContent = "Please choose a valid image file.";
+        return;
+      }
+      if (file.size > 250000) {
+        editErrorMsg.textContent = "Image is too large for localStorage. Pick one under 250 KB.";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftAvatar = String(reader.result || "🌿");
+        renderPresetAvatarButtons();
+        renderAvatarBadge(editPfpPreview, draftAvatar, 52);
+        editErrorMsg.textContent = "";
+      };
+      reader.onerror = () => {
+        editErrorMsg.textContent = "Could not load that image.";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    resetPresetPfpBtn.addEventListener("click", () => {
+      draftAvatar = "🌿";
+      renderPresetAvatarButtons();
+      renderAvatarBadge(editPfpPreview, draftAvatar, 52);
+      editErrorMsg.textContent = "";
+    });
+
+    saveIdentityBtn.addEventListener("click", () => {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      const cleanName = editNameInput.value.trim().replace(/\s+/g, " ");
+      if (cleanName.length < 2) {
+        editErrorMsg.textContent = "Name must be at least 2 characters long.";
+        editStatusMsg.textContent = "";
+        return;
+      }
+      if (!isNameAppropriate(cleanName)) {
+        editErrorMsg.textContent = "Please choose an appropriate display name.";
+        editStatusMsg.textContent = "";
+        return;
+      }
+
+      const previousName = profile.name;
+      const defaultOldBookTitle = `${previousName}'s Study Book`;
+      profile.name = cleanName;
+      profile.avatar = draftAvatar || "🌿";
+      if (!profile.book.title || profile.book.title === defaultOldBookTitle) {
+        profile.book.title = `${cleanName}'s Study Book`;
+      }
+
+      saveProfilesStore();
+      syncProfileUI();
+      renderSavedProfiles();
+      editErrorMsg.textContent = "";
+      editStatusMsg.textContent = "Saved! You can update your name and PFP again anytime.";
+    });
 
     function renderSavedProfiles() {
       const all = Object.values(profiles);
@@ -2083,9 +2356,15 @@
       }
 
       filtered.forEach((p) => {
+        ensureProfileAnalytics(p);
         const isCurrent = normalizeEmail(p.email) === activeEmail;
         const row = document.createElement("div");
         row.className = `saved-profile-item ${isCurrent ? "current-profile" : ""}`;
+
+        const left = document.createElement("div");
+        left.className = "saved-profile-left";
+        const badgeWrap = document.createElement("span");
+        renderAvatarBadge(badgeWrap, p.avatar, 26);
 
         const meta = document.createElement("div");
         meta.className = "saved-profile-meta";
@@ -2096,19 +2375,20 @@
         emailEl.className = "saved-profile-email";
         emailEl.textContent = p.email;
         meta.append(nameEl, emailEl);
+        left.append(badgeWrap, meta);
 
         if (isCurrent) {
           const badge = document.createElement("span");
           badge.className = "active-tag";
           badge.textContent = "Active";
-          row.append(meta, badge);
+          row.append(left, badge);
         } else {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "small-btn";
           btn.textContent = "Switch";
           btn.addEventListener("click", () => loginWithEmail(p.email));
-          row.append(meta, btn);
+          row.append(left, btn);
         }
 
         savedProfilesList.appendChild(row);
@@ -2124,6 +2404,7 @@
     function syncProfileUI() {
       const profile = getCurrentProfile();
       if (!profile) return;
+      renderAvatarBadge(navAvatarBadge, profile.avatar, 20);
       activeProfileName.textContent = profile.name;
       welcomeName.textContent = profile.name;
       openAdminNavBtn.classList.toggle("hidden", !isAdminUser(profile));
@@ -2203,7 +2484,7 @@
 
     openSwitcherBtn.addEventListener("click", () => {
       if (!getCurrentProfile() || focusScreen.classList.contains("active")) return;
-      setAuthTab("login");
+      setAuthTab("edit");
       showScreen(authScreen);
     });
 
@@ -2250,8 +2531,14 @@
         adminProfilesList.appendChild(empty);
       } else {
         filteredProfiles.forEach((p) => {
+          ensureProfileAnalytics(p);
           const row = document.createElement("div");
           row.className = "saved-profile-item";
+
+          const left = document.createElement("div");
+          left.className = "saved-profile-left";
+          const badgeWrap = document.createElement("span");
+          renderAvatarBadge(badgeWrap, p.avatar, 26);
 
           const meta = document.createElement("div");
           meta.className = "saved-profile-meta";
@@ -2267,6 +2554,7 @@
           emailEl.textContent = `${p.email} · ${sessCount} sessions · ${entriesCount} book entries`;
 
           meta.append(nameEl, emailEl);
+          left.append(badgeWrap, meta);
 
           const actions = document.createElement("div");
           actions.style.display = "flex";
@@ -2300,7 +2588,7 @@
             actions.appendChild(delBtn);
           }
 
-          row.append(meta, actions);
+          row.append(left, actions);
           adminProfilesList.appendChild(row);
         });
       }
@@ -2982,8 +3270,11 @@
     renderSavedProfiles();
     if (getCurrentProfile()) {
       syncProfileUI();
+      loadEditFormFromCurrentProfile();
+      setAuthTab("edit");
       showScreen(setupScreen, { pushHistory: false });
     } else {
+      setAuthTab("create");
       showScreen(authScreen, { pushHistory: false });
     }
   </script>
