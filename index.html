@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Nest — Focus Timer, Stopwatch & Study Book</title>
-  <meta name="description" content="Study Nest is a calm study timer and stopwatch with structured breaks, session journals, a custom study book, and task tracking." />
+  <title>Study Nest — Focus Timer, Stopwatch & Study Book (V9)</title>
+  <meta name="description" content="Study Nest V9 is a calm study timer and stopwatch with structured breaks, session journals, a custom study book, and task tracking." />
   <style>
     :root {
       --harvest-gold: #E0B973;
@@ -197,6 +197,18 @@
       align-items: flex-start;
       gap: 10px;
       margin-bottom: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-empty-note {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      padding: 8px 2px;
     }
 
     .auth-tabs {
@@ -1153,7 +1165,7 @@
       <span>Study Nest</span>
     </div>
     <div class="nav-actions" id="signedInNav">
-      <div class="stat-pill">👤 <span id="activeProfileName">Guest</span></div>
+      <div class="stat-pill">👤 <span id="activeProfileName">Student</span></div>
       <div class="stat-pill">🔥 <span id="streakCount">0</span> streak</div>
       <div class="stat-pill hide-mobile">🌿 <span id="sessionCount">0</span> sessions</div>
       <button class="nav-pill-btn hidden" id="openAdminNavBtn" type="button">🛡️ Admin</button>
@@ -1171,13 +1183,17 @@
         <div class="auth-top-bar">
           <div>
             <h1 class="card-title" style="margin-bottom: 4px;">Profiles</h1>
-            <p class="card-subtitle" style="margin-bottom: 0;">Switch between profiles or add a new one (1 profile per email).</p>
+            <p class="card-subtitle" style="margin-bottom: 0;">Search, switch between profiles, or add a new one (1 profile per email).</p>
           </div>
           <button type="button" class="small-btn hidden" id="backFromAuthBtn">← Back</button>
         </div>
 
         <div id="savedProfilesBlock" class="hidden" style="margin-top: 14px;">
-          <div class="field-label"><span>Saved profiles on this browser</span></div>
+          <div class="field-label"><span>Registered accounts on this browser</span></div>
+          <div class="search-row">
+            <input type="search" class="todo-input" id="profileSearchInput" placeholder="Search by name or email..." autocomplete="off" />
+            <button type="button" class="small-btn" id="clearProfileSearchBtn">Clear</button>
+          </div>
           <div class="saved-profiles-list" id="savedProfilesList"></div>
         </div>
 
@@ -1436,6 +1452,10 @@
 
         <div class="admin-section">
           <h3 class="admin-section-title">Registered Profiles</h3>
+          <div class="search-row">
+            <input type="search" class="todo-input" id="adminProfileSearchInput" placeholder="Search registered accounts by name or email..." autocomplete="off" />
+            <button type="button" class="small-btn" id="clearAdminSearchBtn">Clear</button>
+          </div>
           <div class="saved-profiles-list" id="adminProfilesList"></div>
         </div>
 
@@ -1455,10 +1475,10 @@
     const ADMIN_EMAIL = "paragsharma110111@gmail.com";
 
     const STORAGE_KEYS = {
-      profiles: "studyNestProfilesV7",
-      activeEmail: "studyNestActiveEmailV7",
-      blockedTerms: "studyNestBlockedTermsV7",
-      dark: "studyNestDarkMode"
+      profiles: "studyNestProfilesV9",
+      activeEmail: "studyNestActiveEmailV9",
+      blockedTerms: "studyNestBlockedTermsV9",
+      dark: "studyNestDarkModeV9"
     };
 
     const DEFAULT_BLOCKED_TERMS = [
@@ -1519,6 +1539,14 @@
 
     function isAdminUser(profile = getCurrentProfile()) {
       return Boolean(profile && normalizeEmail(profile.email) === normalizeEmail(ADMIN_EMAIL));
+    }
+
+    function matchesProfileQuery(profile, rawQuery) {
+      const q = (rawQuery || "").trim().toLowerCase();
+      if (!q) return true;
+      const nameMatch = (profile.name || "").toLowerCase().includes(q);
+      const emailMatch = (profile.email || "").toLowerCase().includes(q);
+      return nameMatch || emailMatch;
     }
 
     // Profiles Store (1 profile per email)
@@ -1606,6 +1634,8 @@
     const loginErrorMsg = document.getElementById("loginErrorMsg");
     const loginSubmitBtn = document.getElementById("loginSubmitBtn");
     const savedProfilesBlock = document.getElementById("savedProfilesBlock");
+    const profileSearchInput = document.getElementById("profileSearchInput");
+    const clearProfileSearchBtn = document.getElementById("clearProfileSearchBtn");
     const savedProfilesList = document.getElementById("savedProfilesList");
 
     const createNameInput = document.getElementById("createNameInput");
@@ -1661,6 +1691,8 @@
     const adminTotalProfiles = document.getElementById("adminTotalProfiles");
     const adminTotalSessions = document.getElementById("adminTotalSessions");
     const adminBlockedCount = document.getElementById("adminBlockedCount");
+    const adminProfileSearchInput = document.getElementById("adminProfileSearchInput");
+    const clearAdminSearchBtn = document.getElementById("clearAdminSearchBtn");
     const adminProfilesList = document.getElementById("adminProfilesList");
     const addBlockedTermForm = document.getElementById("addBlockedTermForm");
     const newBlockedTermInput = document.getElementById("newBlockedTermInput");
@@ -1706,7 +1738,7 @@
       }
     }
 
-    // Profile Switcher & Add Profile UI
+    // Profile Switcher, Search & Add Profile UI
     function setAuthTab(tabName) {
       const isLogin = tabName === "login";
       tabLoginBtn.classList.toggle("active", isLogin);
@@ -1721,14 +1753,24 @@
     tabCreateBtn.addEventListener("click", () => setAuthTab("create"));
 
     function renderSavedProfiles() {
-      const list = Object.values(profiles);
-      if (!list.length) {
+      const all = Object.values(profiles);
+      if (!all.length) {
         savedProfilesBlock.classList.add("hidden");
         return;
       }
       savedProfilesBlock.classList.remove("hidden");
+      const filtered = all.filter((p) => matchesProfileQuery(p, profileSearchInput.value));
       savedProfilesList.innerHTML = "";
-      list.forEach((p) => {
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "search-empty-note";
+        empty.textContent = "No registered accounts match your search.";
+        savedProfilesList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((p) => {
         const isCurrent = normalizeEmail(p.email) === activeEmail;
         const row = document.createElement("div");
         row.className = `saved-profile-item ${isCurrent ? "current-profile" : ""}`;
@@ -1760,6 +1802,12 @@
         savedProfilesList.appendChild(row);
       });
     }
+
+    profileSearchInput.addEventListener("input", renderSavedProfiles);
+    clearProfileSearchBtn.addEventListener("click", () => {
+      profileSearchInput.value = "";
+      renderSavedProfiles();
+    });
 
     function syncProfileUI() {
       const profile = getCurrentProfile();
@@ -1881,61 +1929,70 @@
       adminTotalSessions.textContent = totalSessions;
       adminBlockedCount.textContent = blockedTerms.length;
 
+      const filteredProfiles = allProfiles.filter((p) => matchesProfileQuery(p, adminProfileSearchInput.value));
       adminProfilesList.innerHTML = "";
-      allProfiles.forEach((p) => {
-        const row = document.createElement("div");
-        row.className = "saved-profile-item";
 
-        const meta = document.createElement("div");
-        meta.className = "saved-profile-meta";
-        const entriesCount = (p.book && p.book.entries && p.book.entries.length) || 0;
-        const sessCount = (p.stats && p.stats.sessions) || 0;
+      if (!filteredProfiles.length) {
+        const empty = document.createElement("div");
+        empty.className = "search-empty-note";
+        empty.textContent = "No registered accounts match your search.";
+        adminProfilesList.appendChild(empty);
+      } else {
+        filteredProfiles.forEach((p) => {
+          const row = document.createElement("div");
+          row.className = "saved-profile-item";
 
-        const nameEl = document.createElement("span");
-        nameEl.className = "saved-profile-name";
-        nameEl.textContent = isAdminUser(p) ? `${p.name} (Admin)` : p.name;
+          const meta = document.createElement("div");
+          meta.className = "saved-profile-meta";
+          const entriesCount = (p.book && p.book.entries && p.book.entries.length) || 0;
+          const sessCount = (p.stats && p.stats.sessions) || 0;
 
-        const emailEl = document.createElement("span");
-        emailEl.className = "saved-profile-email";
-        emailEl.textContent = `${p.email} · ${sessCount} sessions · ${entriesCount} book entries`;
+          const nameEl = document.createElement("span");
+          nameEl.className = "saved-profile-name";
+          nameEl.textContent = isAdminUser(p) ? `${p.name} (Admin)` : p.name;
 
-        meta.append(nameEl, emailEl);
+          const emailEl = document.createElement("span");
+          emailEl.className = "saved-profile-email";
+          emailEl.textContent = `${p.email} · ${sessCount} sessions · ${entriesCount} book entries`;
 
-        const actions = document.createElement("div");
-        actions.style.display = "flex";
-        actions.style.gap = "6px";
+          meta.append(nameEl, emailEl);
 
-        const switchBtn = document.createElement("button");
-        switchBtn.type = "button";
-        switchBtn.className = "small-btn";
-        switchBtn.textContent = "Switch";
-        switchBtn.addEventListener("click", () => loginWithEmail(p.email));
+          const actions = document.createElement("div");
+          actions.style.display = "flex";
+          actions.style.gap = "6px";
 
-        actions.appendChild(switchBtn);
+          const switchBtn = document.createElement("button");
+          switchBtn.type = "button";
+          switchBtn.className = "small-btn";
+          switchBtn.textContent = "Switch";
+          switchBtn.addEventListener("click", () => loginWithEmail(p.email));
 
-        if (!isAdminUser(p)) {
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "small-btn danger-btn";
-          delBtn.textContent = "Delete";
-          delBtn.addEventListener("click", () => {
-            const targetKey = normalizeEmail(p.email);
-            delete profiles[targetKey];
-            saveProfilesStore();
-            if (activeEmail === targetKey) {
-              activeEmail = normalizeEmail(ADMIN_EMAIL);
-              localStorage.setItem(STORAGE_KEYS.activeEmail, activeEmail);
-              syncProfileUI();
-            }
-            renderSavedProfiles();
-            renderAdminPanel();
-          });
-          actions.appendChild(delBtn);
-        }
+          actions.appendChild(switchBtn);
 
-        row.append(meta, actions);
-        adminProfilesList.appendChild(row);
-      });
+          if (!isAdminUser(p)) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "small-btn danger-btn";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", () => {
+              const targetKey = normalizeEmail(p.email);
+              delete profiles[targetKey];
+              saveProfilesStore();
+              if (activeEmail === targetKey) {
+                activeEmail = normalizeEmail(ADMIN_EMAIL);
+                localStorage.setItem(STORAGE_KEYS.activeEmail, activeEmail);
+                syncProfileUI();
+              }
+              renderSavedProfiles();
+              renderAdminPanel();
+            });
+            actions.appendChild(delBtn);
+          }
+
+          row.append(meta, actions);
+          adminProfilesList.appendChild(row);
+        });
+      }
 
       blockedTermsList.innerHTML = "";
       blockedTerms.forEach((term, idx) => {
@@ -1956,6 +2013,12 @@
         blockedTermsList.appendChild(tag);
       });
     }
+
+    adminProfileSearchInput.addEventListener("input", renderAdminPanel);
+    clearAdminSearchBtn.addEventListener("click", () => {
+      adminProfileSearchInput.value = "";
+      renderAdminPanel();
+    });
 
     addBlockedTermForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -2455,12 +2518,12 @@
       updateBookCounters();
       renderBookEntries(profile.book.typewriter);
       showScreen(bookScreen);
-      document.title = `${profile.book.title} — Study Nest`;
+      document.title = `${profile.book.title} — Study Nest (V9)`;
     });
 
     skipJournalBtn.addEventListener("click", () => {
       showScreen(setupScreen);
-      document.title = "Study Nest — Focus Timer, Stopwatch & Study Book";
+      document.title = "Study Nest — Focus Timer, Stopwatch & Study Book (V9)";
     });
 
     replayTypewriterBtn.addEventListener("click", () => {
@@ -2472,7 +2535,7 @@
       if (!profile) return;
       const book = profile.book;
       const lines = [
-        `${book.title} — Exported from Study Nest`,
+        `${book.title} — Exported from Study Nest (V9)`,
         `Profile: ${profile.name} (${profile.email})`,
         `Total Entries: ${book.entries.length}`,
         "========================================",
