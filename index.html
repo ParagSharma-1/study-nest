@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cozy Study Timer — Pomodoro & Stopwatch</title>
-  <meta name="description" content="A minimal, cozy, and free Pomodoro and Stopwatch study timer with ambient noise and a growing desk plant." />
+  <title>Cozy Study Timer V2 — Pomodoro, Stopwatch & Tasks</title>
+  <meta name="description" content="A minimal, cozy, and free Pomodoro and Stopwatch study timer with night mode, custom timer slider, to-do list, ambient rain, and a growing desk plant." />
   <style>
     :root {
       --harvest-gold: #E0B973;
@@ -14,6 +14,17 @@
       --smalt-blue: #5180A1;
       --ink: #2c4352;
       --card-bg: #f6efe0;
+      --input-bg: rgba(229, 216, 173, 0.35);
+      --shadow: rgba(81, 128, 161, 0.14);
+    }
+
+    body.dark-mode {
+      --hampton: #1e2a33;
+      --calico: #3b4f5e;
+      --card-bg: #263540;
+      --ink: #e5d8ad;
+      --input-bg: rgba(30, 42, 51, 0.65);
+      --shadow: rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -31,10 +42,10 @@
       justify-content: center;
       align-items: center;
       padding: 16px;
-      transition: background-color 0.5s ease;
+      transition: background-color 0.4s ease, color 0.4s ease;
     }
 
-    body.break-mode {
+    body.break-mode:not(.dark-mode) {
       background-color: #dce8e4;
     }
 
@@ -43,28 +54,48 @@
       border: 2px solid var(--calico);
       border-radius: 28px;
       width: 100%;
-      max-width: 400px;
-      padding: 28px 22px;
+      max-width: 410px;
+      padding: 24px 20px;
       text-align: center;
-      box-shadow: 0 12px 30px rgba(81, 128, 161, 0.14);
+      box-shadow: 0 12px 30px var(--shadow);
+      transition: background 0.4s ease, border-color 0.4s ease;
     }
 
-    /* Top Header & Stats */
+    /* Top Bar */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
-      font-size: 0.85rem;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--smalt-blue);
     }
 
+    body.dark-mode .top-bar {
+      color: var(--harvest-gold);
+    }
+
     .badge {
       background: var(--hampton);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 99px;
       border: 1px solid var(--calico);
+    }
+
+    .theme-btn {
+      background: var(--hampton);
+      border: 1px solid var(--calico);
+      color: var(--ink);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* Mode Switcher */
@@ -73,17 +104,17 @@
       background: var(--hampton);
       padding: 4px;
       border-radius: 99px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .mode-btn {
       border: none;
       background: transparent;
       color: var(--ink);
-      padding: 8px 18px;
+      padding: 7px 16px;
       border-radius: 99px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       transition: all 0.25s ease;
     }
@@ -93,28 +124,25 @@
       color: #fff;
     }
 
-    /* Pomodoro Presets */
+    /* Presets & Custom Slider */
+    .presets-wrap.hidden {
+      display: none;
+    }
+
     .presets {
       display: flex;
       justify-content: center;
       gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .presets.hidden {
-      visibility: hidden;
-      height: 0;
-      margin: 0;
-      overflow: hidden;
+      margin-bottom: 10px;
     }
 
     .preset-btn {
       border: 1.5px solid var(--calico);
       background: transparent;
       color: var(--ink);
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 12px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -125,70 +153,73 @@
       color: #fff;
     }
 
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--sea-nymph);
+    }
+
+    input[type="range"] {
+      width: 140px;
+      accent-color: var(--harvest-gold);
+      cursor: pointer;
+    }
+
     /* Cozy Plant Stage */
     .plant-box {
-      height: 92px;
+      height: 86px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 2px;
     }
 
     .plant-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--sea-nymph);
       font-weight: 600;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     /* Timer Display */
     .timer {
-      font-size: 4.1rem;
+      font-size: 4rem;
       font-weight: 700;
       letter-spacing: -1px;
       color: var(--smalt-blue);
       font-variant-numeric: tabular-nums;
-      margin: 6px 0 14px;
+      margin: 4px 0 12px;
+    }
+
+    body.dark-mode .timer {
+      color: var(--harvest-gold);
     }
 
     body.break-mode .timer {
       color: var(--sea-nymph);
     }
 
-    /* Task Intention */
-    .task-input {
-      width: 100%;
-      border: 1.5px dashed var(--calico);
-      background: rgba(229, 216, 173, 0.3);
-      border-radius: 14px;
-      padding: 10px 14px;
-      text-align: center;
-      font-size: 0.92rem;
-      color: var(--ink);
-      outline: none;
-      margin-bottom: 20px;
-    }
-
-    .task-input::placeholder {
-      color: rgba(81, 128, 161, 0.65);
-    }
-
-    /* Main Controls */
+    /* Controls */
     .controls {
       display: flex;
       justify-content: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .btn-primary {
       background: var(--harvest-gold);
       color: #362912;
       border: none;
-      padding: 14px 36px;
+      padding: 12px 34px;
       border-radius: 16px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 0 #c29b55;
@@ -204,29 +235,118 @@
       background: var(--hampton);
       color: var(--ink);
       border: 1.5px solid var(--calico);
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-radius: 16px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* Ambient Sound Toggle */
     .sound-btn {
       background: transparent;
       border: 1.5px solid var(--sea-nymph);
-      color: var(--smalt-blue);
-      padding: 8px 16px;
+      color: var(--ink);
+      padding: 7px 15px;
       border-radius: 99px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
+      margin-bottom: 18px;
     }
 
     .sound-btn.on {
       background: var(--sea-nymph);
       color: #fff;
+    }
+
+    /* Built-in To-Do List */
+    .todo-section {
+      border-top: 1.5px dashed var(--calico);
+      padding-top: 14px;
+      text-align: left;
+    }
+
+    .todo-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--smalt-blue);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    body.dark-mode .todo-title {
+      color: var(--sea-nymph);
+    }
+
+    .todo-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .todo-input {
+      flex: 1;
+      border: 1.5px solid var(--calico);
+      background: var(--input-bg);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .todo-add-btn {
+      background: var(--sea-nymph);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .todo-list {
+      list-style: none;
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--calico);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+    }
+
+    .todo-item.done span {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .todo-del {
+      background: transparent;
+      border: none;
+      color: var(--smalt-blue);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
     }
   </style>
 </head>
@@ -235,6 +355,7 @@
     <div class="top-bar">
       <div class="badge">🔥 Streak: <span id="streakCount">0</span></div>
       <div class="badge">🌿 Sessions: <span id="sessionCount">0</span></div>
+      <button class="theme-btn" id="themeBtn" title="Toggle Night Mode">🌙</button>
     </div>
 
     <div class="mode-switch">
@@ -242,20 +363,25 @@
       <button class="mode-btn" id="swModeBtn">Stopwatch</button>
     </div>
 
-    <div class="presets" id="presets">
-      <button class="preset-btn active" data-min="25" data-type="focus">Focus 25m</button>
-      <button class="preset-btn" data-min="5" data-type="break">Short 5m</button>
-      <button class="preset-btn" data-min="15" data-type="break">Long 15m</button>
+    <div class="presets-wrap" id="presetsWrap">
+      <div class="presets">
+        <button class="preset-btn active" data-min="25" data-type="focus">Focus 25m</button>
+        <button class="preset-btn" data-min="5" data-type="break">Short 5m</button>
+        <button class="preset-btn" data-min="15" data-type="break">Long 15m</button>
+      </div>
+      <div class="slider-row">
+        <span>Custom:</span>
+        <input type="range" id="customSlider" min="1" max="90" value="25" />
+        <span id="sliderVal">25m</span>
+      </div>
     </div>
 
     <div class="plant-box">
-      <svg id="plantSvg" width="76" height="68" viewBox="0 0 80 70"></svg>
+      <svg id="plantSvg" width="76" height="66" viewBox="0 0 80 70"></svg>
       <div class="plant-label" id="plantLabel">Stage 1: Cozy Seed</div>
     </div>
 
     <div class="timer" id="display">25:00</div>
-
-    <input type="text" class="task-input" id="taskInput" placeholder="What are you studying right now?" />
 
     <div class="controls">
       <button class="btn-primary" id="startBtn">Start</button>
@@ -263,12 +389,23 @@
     </div>
 
     <button class="sound-btn" id="soundBtn">🌧 Soft Rain: Off</button>
+
+    <div class="todo-section">
+      <div class="todo-title">
+        <span>Study Tasks</span>
+        <span id="taskCounter">0 done</span>
+      </div>
+      <form class="todo-form" id="todoForm">
+        <input type="text" class="todo-input" id="todoInput" placeholder="Add a quick task..." />
+        <button type="submit" class="todo-add-btn">+</button>
+      </form>
+      <ul class="todo-list" id="todoList"></ul>
+    </div>
   </div>
 
   <script>
-    // State & Storage
-    let mode = "pomodoro"; // "pomodoro" or "stopwatch"
-    let sessionType = "focus"; // "focus" or "break"
+    let mode = "pomodoro";
+    let sessionType = "focus";
     let totalSeconds = 25 * 60;
     let remainingSeconds = totalSeconds;
     let elapsedSeconds = 0;
@@ -281,24 +418,39 @@
       lastDate: null
     };
 
+    let todos = JSON.parse(localStorage.getItem("cozyStudyTodos")) || [];
+
     const display = document.getElementById("display");
     const startBtn = document.getElementById("startBtn");
     const resetBtn = document.getElementById("resetBtn");
     const pomoModeBtn = document.getElementById("pomoModeBtn");
     const swModeBtn = document.getElementById("swModeBtn");
-    const presetsEl = document.getElementById("presets");
+    const presetsWrap = document.getElementById("presetsWrap");
     const presetBtns = document.querySelectorAll(".preset-btn");
+    const customSlider = document.getElementById("customSlider");
+    const sliderVal = document.getElementById("sliderVal");
     const sessionCountEl = document.getElementById("sessionCount");
     const streakCountEl = document.getElementById("streakCount");
     const plantSvg = document.getElementById("plantSvg");
     const plantLabel = document.getElementById("plantLabel");
-    const taskInput = document.getElementById("taskInput");
     const soundBtn = document.getElementById("soundBtn");
+    const themeBtn = document.getElementById("themeBtn");
+    const todoForm = document.getElementById("todoForm");
+    const todoInput = document.getElementById("todoInput");
+    const todoList = document.getElementById("todoList");
+    const taskCounter = document.getElementById("taskCounter");
 
-    // Load saved task
-    taskInput.value = localStorage.getItem("cozyStudyTask") || "";
-    taskInput.addEventListener("input", () => {
-      localStorage.setItem("cozyStudyTask", taskInput.value);
+    // Theme Memory
+    if (localStorage.getItem("cozyDarkMode") === "true") {
+      document.body.classList.add("dark-mode");
+      themeBtn.textContent = "☀️";
+    }
+
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      const isDark = document.body.classList.contains("dark-mode");
+      themeBtn.textContent = isDark ? "☀️" : "🌙";
+      localStorage.setItem("cozyDarkMode", isDark);
     });
 
     function formatTime(sec) {
@@ -310,14 +462,13 @@
     function updateDisplay() {
       const value = mode === "pomodoro" ? remainingSeconds : elapsedSeconds;
       display.textContent = formatTime(value);
-      document.title = `${formatTime(value)} — Cozy Study`;
+      document.title = `${formatTime(value)} — Cozy Study V2`;
     }
 
     function updatePlantAndStats() {
       sessionCountEl.textContent = stats.sessions;
       streakCountEl.textContent = stats.streak;
 
-      // Terracotta-gold pot
       const pot = `<path d="M26 50 H54 L50 66 H30 Z" fill="#E0B973" stroke="#5180A1" stroke-width="2"/>`;
       let plant = "";
       let label = "";
@@ -363,7 +514,7 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(523.25, ctx.currentTime); // Soft C5 chime
+      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
       gain.gain.setValueAtTime(0.15, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
       osc.connect(gain);
@@ -390,9 +541,7 @@
               isRunning = false;
               startBtn.textContent = "Start";
               playChime();
-              if (sessionType === "focus") {
-                recordSession();
-              }
+              if (sessionType === "focus") recordSession();
               remainingSeconds = totalSeconds;
               updateDisplay();
             }
@@ -421,7 +570,7 @@
       mode = "pomodoro";
       pomoModeBtn.classList.add("active");
       swModeBtn.classList.remove("active");
-      presetsEl.classList.remove("hidden");
+      presetsWrap.classList.remove("hidden");
       document.body.classList.toggle("break-mode", sessionType === "break");
       resetTimer();
     });
@@ -430,7 +579,7 @@
       mode = "stopwatch";
       swModeBtn.classList.add("active");
       pomoModeBtn.classList.remove("active");
-      presetsEl.classList.add("hidden");
+      presetsWrap.classList.add("hidden");
       document.body.classList.remove("break-mode");
       resetTimer();
     });
@@ -439,17 +588,30 @@
       btn.addEventListener("click", () => {
         presetBtns.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        totalSeconds = parseInt(btn.dataset.min, 10) * 60;
+        const mins = parseInt(btn.dataset.min, 10);
+        totalSeconds = mins * 60;
+        customSlider.value = mins;
+        sliderVal.textContent = `${mins}m`;
         sessionType = btn.dataset.type;
         document.body.classList.toggle("break-mode", sessionType === "break");
         resetTimer();
       });
     });
 
+    customSlider.addEventListener("input", () => {
+      const mins = parseInt(customSlider.value, 10);
+      sliderVal.textContent = `${mins}m`;
+      totalSeconds = mins * 60;
+      sessionType = "focus";
+      presetBtns.forEach((b) => b.classList.remove("active"));
+      document.body.classList.remove("break-mode");
+      resetTimer();
+    });
+
     startBtn.addEventListener("click", toggleTimer);
     resetBtn.addEventListener("click", resetTimer);
 
-    // Built-in Soft Rain Generator (Web Audio API)
+    // Built-in Soft Rain Generator
     let audioCtx = null;
     let rainNode = null;
     let soundOn = false;
@@ -465,7 +627,7 @@
           const white = Math.random() * 2 - 1;
           output[i] = (lastOut + 0.02 * white) / 1.02;
           lastOut = output[i];
-          output[i] *= 0.8; // Soft brown/rain tone
+          output[i] *= 0.8;
         }
         rainNode = audioCtx.createBufferSource();
         rainNode.buffer = noiseBuffer;
@@ -489,9 +651,57 @@
       }
     });
 
+    // To-Do List Logic
+    function saveTodos() {
+      localStorage.setItem("cozyStudyTodos", JSON.stringify(todos));
+      renderTodos();
+    }
+
+    function renderTodos() {
+      todoList.innerHTML = "";
+      let doneCount = 0;
+      todos.forEach((todo, index) => {
+        if (todo.done) doneCount++;
+        const li = document.createElement("li");
+        li.className = `todo-item ${todo.done ? "done" : ""}`;
+
+        const left = document.createElement("div");
+        left.className = "todo-left";
+        left.innerHTML = `<input type="checkbox" ${todo.done ? "checked" : ""} /><span></span>`;
+        left.querySelector("span").textContent = todo.text;
+        left.addEventListener("click", () => {
+          todos[index].done = !todos[index].done;
+          saveTodos();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "todo-del";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => {
+          todos.splice(index, 1);
+          saveTodos();
+        });
+
+        li.appendChild(left);
+        li.appendChild(delBtn);
+        todoList.appendChild(li);
+      });
+      taskCounter.textContent = `${doneCount} done`;
+    }
+
+    todoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = todoInput.value.trim();
+      if (!text) return;
+      todos.push({ text, done: false });
+      todoInput.value = "";
+      saveTodos();
+    });
+
     // Init
     updateDisplay();
     updatePlantAndStats();
+    renderTodos();
   </script>
 </body>
 </html>
