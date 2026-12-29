@@ -3,35 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cozy Study Timer V2 — Pomodoro, Stopwatch & Tasks</title>
-  <meta name="description" content="A minimal, cozy, and free Pomodoro and Stopwatch study timer with night mode, custom timer slider, to-do list, ambient rain, and a growing desk plant." />
+  <title>Loom & Leaf — Study Timer</title>
+  <meta name="description" content="A minimal, cozy, and focused Pomodoro timer and stopwatch with structured breaks and task tracking." />
   <style>
     :root {
       --harvest-gold: #E0B973;
+      --harvest-gold-dark: #c99d4f;
       --calico: #E0C095;
       --hampton: #E5D8AD;
       --sea-nymph: #78A39B;
+      --sea-nymph-dark: #5e8880;
       --smalt-blue: #5180A1;
-      --ink: #2c4352;
-      --card-bg: #f6efe0;
-      --input-bg: rgba(229, 216, 173, 0.35);
-      --shadow: rgba(81, 128, 161, 0.14);
+      --ink: #243642;
+      --ink-muted: #536b7a;
+      --surface: #fbf7ee;
+      --surface-alt: #f3ecda;
+      --border: rgba(81, 128, 161, 0.18);
+      --shadow: 0 20px 50px rgba(36, 54, 66, 0.08);
+      --radius: 20px;
     }
 
     body.dark-mode {
-      --hampton: #1e2a33;
-      --calico: #3b4f5e;
-      --card-bg: #263540;
-      --ink: #e5d8ad;
-      --input-bg: rgba(30, 42, 51, 0.65);
-      --shadow: rgba(0, 0, 0, 0.35);
+      --hampton: #161f26;
+      --calico: #2f414d;
+      --surface: #1e2a33;
+      --surface-alt: #25343f;
+      --ink: #efe6c8;
+      --ink-muted: #9eb2be;
+      --border: rgba(229, 216, 173, 0.12);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
 
     body {
@@ -39,292 +46,410 @@
       color: var(--ink);
       min-height: 100vh;
       display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      transition: background-color 0.4s ease, color 0.4s ease;
+      flex-direction: column;
+      transition: background-color 0.35s ease, color 0.35s ease;
     }
 
-    body.break-mode:not(.dark-mode) {
-      background-color: #dce8e4;
+    body.break-active {
+      background-color: #d7e5e1;
     }
 
-    .app {
-      background: var(--card-bg);
-      border: 2px solid var(--calico);
-      border-radius: 28px;
+    body.dark-mode.break-active {
+      background-color: #162926;
+    }
+
+    /* Top Navigation Bar */
+    .navbar {
       width: 100%;
-      max-width: 410px;
-      padding: 24px 20px;
-      text-align: center;
-      box-shadow: 0 12px 30px var(--shadow);
-      transition: background 0.4s ease, border-color 0.4s ease;
-    }
-
-    /* Top Bar */
-    .top-bar {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 18px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      transition: opacity 0.3s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
       color: var(--smalt-blue);
     }
 
-    body.dark-mode .top-bar {
+    body.dark-mode .brand {
       color: var(--harvest-gold);
     }
 
-    .badge {
-      background: var(--hampton);
-      padding: 6px 11px;
-      border-radius: 99px;
-      border: 1px solid var(--calico);
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--sea-nymph);
+      display: inline-block;
     }
 
-    .theme-btn {
-      background: var(--hampton);
-      border: 1px solid var(--calico);
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
       color: var(--ink);
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       cursor: pointer;
-      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    /* Main Container */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 8px 24px 40px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* Mode Switcher */
-    .mode-switch {
-      display: inline-flex;
-      background: var(--hampton);
-      padding: 4px;
-      border-radius: 99px;
-      margin-bottom: 14px;
+    .screen {
+      width: 100%;
+      display: none;
+      animation: fadeIn 0.3s ease;
     }
 
-    .mode-btn {
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= SCREEN 1: SETUP ================= */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin-bottom: 24px;
+    }
+
+    /* Mode Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+    }
+
+    .seg-btn {
       border: none;
       background: transparent;
-      color: var(--ink);
-      padding: 7px 16px;
-      border-radius: 99px;
+      color: var(--ink-muted);
+      padding: 11px 16px;
+      border-radius: 10px;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       cursor: pointer;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
     }
 
-    .mode-btn.active {
+    .seg-btn.active {
       background: var(--smalt-blue);
       color: #fff;
+      box-shadow: 0 2px 8px rgba(81, 128, 161, 0.25);
     }
 
-    /* Presets & Custom Slider */
-    .presets-wrap.hidden {
-      display: none;
+    /* Form Controls */
+    .field-group {
+      margin-bottom: 20px;
     }
 
-    .presets {
+    .field-label {
       display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 10px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
     }
 
-    .preset-btn {
-      border: 1.5px solid var(--calico);
-      background: transparent;
+    .field-value {
+      color: var(--smalt-blue);
+      font-weight: 700;
+    }
+
+    body.dark-mode .field-value {
+      color: var(--harvest-gold);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--smalt-blue);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    body.dark-mode input[type="range"] {
+      accent-color: var(--harvest-gold);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
       color: var(--ink);
-      padding: 5px 11px;
-      border-radius: 12px;
-      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    .preset-btn.active {
+    .chip.active, .chip:hover {
       background: var(--sea-nymph);
       border-color: var(--sea-nymph);
       color: #fff;
     }
 
-    .slider-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--sea-nymph);
+    .two-col-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
     }
 
-    input[type="range"] {
-      width: 140px;
-      accent-color: var(--harvest-gold);
-      cursor: pointer;
-    }
-
-    /* Cozy Plant Stage */
-    .plant-box {
-      height: 86px;
+    .stepper-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .stepper-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .stepper-controls {
+      display: flex;
       align-items: center;
-      margin-bottom: 2px;
-    }
-
-    .plant-label {
-      font-size: 0.76rem;
-      color: var(--sea-nymph);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    /* Timer Display */
-    .timer {
-      font-size: 4rem;
-      font-weight: 700;
-      letter-spacing: -1px;
-      color: var(--smalt-blue);
-      font-variant-numeric: tabular-nums;
-      margin: 4px 0 12px;
-    }
-
-    body.dark-mode .timer {
-      color: var(--harvest-gold);
-    }
-
-    body.break-mode .timer {
-      color: var(--sea-nymph);
-    }
-
-    /* Controls */
-    .controls {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .btn-primary {
-      background: var(--harvest-gold);
-      color: #362912;
-      border: none;
-      padding: 12px 34px;
-      border-radius: 16px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #c29b55;
-      transition: transform 0.1s;
-    }
-
-    .btn-primary:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #c29b55;
-    }
-
-    .btn-secondary {
-      background: var(--hampton);
-      color: var(--ink);
-      border: 1.5px solid var(--calico);
-      padding: 12px 16px;
-      border-radius: 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .sound-btn {
-      background: transparent;
-      border: 1.5px solid var(--sea-nymph);
-      color: var(--ink);
-      padding: 7px 15px;
-      border-radius: 99px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 18px;
-    }
-
-    .sound-btn.on {
-      background: var(--sea-nymph);
-      color: #fff;
-    }
-
-    /* Built-in To-Do List */
-    .todo-section {
-      border-top: 1.5px dashed var(--calico);
-      padding-top: 14px;
-      text-align: left;
-    }
-
-    .todo-title {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--smalt-blue);
-      margin-bottom: 8px;
-      display: flex;
       justify-content: space-between;
     }
 
-    body.dark-mode .todo-title {
-      color: var(--sea-nymph);
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn:hover {
+      background: var(--hampton);
+    }
+
+    .step-val {
+      font-weight: 700;
+      font-size: 0.95rem;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .intention-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .intention-input:focus {
+      border-color: var(--smalt-blue);
+    }
+
+    .btn-start {
+      width: 100%;
+      background: var(--harvest-gold);
+      color: #2d210b;
+      border: none;
+      padding: 15px 24px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--harvest-gold-dark);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      margin-top: 8px;
+    }
+
+    .btn-start:hover {
+      filter: brightness(1.03);
+    }
+
+    .btn-start:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--harvest-gold-dark);
+    }
+
+    /* Right Side Card: Plant & Tasks */
+    .side-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .plant-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .plant-info h3 {
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+    }
+
+    .plant-info p {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .todo-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .todo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
 
     .todo-form {
       display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .todo-input {
       flex: 1;
-      border: 1.5px solid var(--calico);
-      background: var(--input-bg);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.86rem;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
       color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
       outline: none;
     }
 
-    .todo-add-btn {
+    .todo-add {
       background: var(--sea-nymph);
       color: #fff;
       border: none;
-      border-radius: 12px;
-      padding: 0 14px;
+      border-radius: 10px;
+      padding: 0 15px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .todo-list {
       list-style: none;
-      max-height: 150px;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
+      max-height: 210px;
+      overflow-y: auto;
     }
 
     .todo-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: var(--input-bg);
-      border: 1px solid var(--calico);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.85rem;
+      padding: 8px 11px;
+      font-size: 0.86rem;
     }
 
     .todo-item.done span {
@@ -343,109 +468,385 @@
     .todo-del {
       background: transparent;
       border: none;
-      color: var(--smalt-blue);
-      font-weight: 700;
+      color: var(--ink-muted);
       cursor: pointer;
+      font-weight: 700;
       font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= SCREEN 2: DECLUTTERED FOCUS ================= */
+    .focus-screen-inner {
+      min-height: calc(100vh - 130px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0 16px;
+      text-align: center;
+    }
+
+    .focus-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--smalt-blue);
+    }
+
+    body.dark-mode .focus-status {
+      color: var(--harvest-gold);
+    }
+
+    body.break-active .focus-status {
+      color: var(--sea-nymph-dark);
+      border-color: var(--sea-nymph);
+    }
+
+    body.dark-mode.break-active .focus-status {
+      color: var(--sea-nymph);
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 20px auto;
+    }
+
+    .progress-ring {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring-bg {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 8;
+    }
+
+    .progress-ring-bar {
+      fill: none;
+      stroke: var(--smalt-blue);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.6s linear, stroke 0.3s ease;
+    }
+
+    body.dark-mode .progress-ring-bar {
+      stroke: var(--harvest-gold);
+    }
+
+    body.break-active .progress-ring-bar {
+      stroke: var(--sea-nymph);
+    }
+
+    .focus-time {
+      font-size: 4.4rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .focus-task {
+      margin-top: 10px;
+      max-width: 220px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bottom Controls Only */
+    .focus-bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    .ctrl-btn.break-btn {
+      background: var(--sea-nymph);
+      border-color: var(--sea-nymph);
+      color: #fff;
+    }
+
+    .ctrl-btn.break-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--harvest-gold);
+      border-color: var(--harvest-gold);
+      color: #2d210b;
+      font-weight: 700;
+    }
+
+    .ctrl-btn.ghost {
+      background: transparent;
+      color: var(--ink-muted);
+    }
+
+    /* Responsive Desktop & Mobile */
+    @media (max-width: 780px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 24px 20px;
+      }
+
+      .timer-ring-wrap {
+        width: 260px;
+        height: 260px;
+      }
+
+      .focus-time {
+        font-size: 3.6rem;
+      }
+
+      .stat-pill.hide-mobile {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="top-bar">
-      <div class="badge">🔥 Streak: <span id="streakCount">0</span></div>
-      <div class="badge">🌿 Sessions: <span id="sessionCount">0</span></div>
-      <button class="theme-btn" id="themeBtn" title="Toggle Night Mode">🌙</button>
+  <header class="navbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Loom & Leaf</span>
     </div>
-
-    <div class="mode-switch">
-      <button class="mode-btn active" id="pomoModeBtn">Pomodoro</button>
-      <button class="mode-btn" id="swModeBtn">Stopwatch</button>
+    <div class="nav-actions">
+      <div class="stat-pill">🔥 <span id="streakCount">0</span> streak</div>
+      <div class="stat-pill hide-mobile">🌿 <span id="sessionCount">0</span> sessions</div>
+      <button class="icon-btn" id="soundBtn" title="Toggle Soft Rain">🌧</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle Night Mode">🌙</button>
     </div>
+  </header>
 
-    <div class="presets-wrap" id="presetsWrap">
-      <div class="presets">
-        <button class="preset-btn active" data-min="25" data-type="focus">Focus 25m</button>
-        <button class="preset-btn" data-min="5" data-type="break">Short 5m</button>
-        <button class="preset-btn" data-min="15" data-type="break">Long 15m</button>
+  <main class="main-wrap">
+    <!-- INTERFACE 1: SETUP -->
+    <section class="screen active" id="setupScreen">
+      <div class="setup-grid">
+        <div class="card">
+          <h1 class="card-title">Start a study session</h1>
+          <p class="card-subtitle">Pick your mode and set your break allowance before you begin.</p>
+
+          <div class="segmented">
+            <button class="seg-btn active" id="selectTimerBtn">Timer</button>
+            <button class="seg-btn" id="selectStopwatchBtn">Stopwatch</button>
+          </div>
+
+          <div class="field-group" id="durationGroup">
+            <div class="field-label">
+              <span>Focus duration</span>
+              <span class="field-value" id="durationLabel">50 min</span>
+            </div>
+            <input type="range" id="durationSlider" min="5" max="180" step="5" value="50" />
+            <div class="chip-row">
+              <button class="chip" data-min="25">25m</button>
+              <button class="chip active" data-min="50">50m</button>
+              <button class="chip" data-min="90">90m</button>
+              <button class="chip" data-min="120">120m</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="two-col-inputs">
+              <div class="stepper-box">
+                <span class="stepper-label">Break count</span>
+                <div class="stepper-controls">
+                  <button class="step-btn" id="breakCountMinus">−</button>
+                  <span class="step-val" id="breakCountVal">2</span>
+                  <button class="step-btn" id="breakCountPlus">+</button>
+                </div>
+              </div>
+              <div class="stepper-box">
+                <span class="stepper-label">Break time</span>
+                <div class="stepper-controls">
+                  <button class="step-btn" id="breakTimeMinus">−</button>
+                  <span class="step-val" id="breakTimeVal">5m</span>
+                  <button class="step-btn" id="breakTimePlus">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Session focus (optional)</span>
+            </div>
+            <input type="text" class="intention-input" id="intentionInput" placeholder="e.g., Chapter 4 Physics notes" />
+          </div>
+
+          <button class="btn-start" id="beginSessionBtn">Start Session</button>
+        </div>
+
+        <div class="card side-card">
+          <div class="plant-panel">
+            <svg id="plantSvg" width="64" height="60" viewBox="0 0 80 70"></svg>
+            <div class="plant-info">
+              <h3 id="plantStage">Cozy Seed</h3>
+              <p id="plantDesc">Finish sessions to grow your desk plant.</p>
+            </div>
+          </div>
+
+          <div class="todo-wrap">
+            <div class="todo-header">
+              <span>Study Tasks</span>
+              <span id="taskCounter" style="color: var(--ink-muted); font-weight: 600;">0 done</span>
+            </div>
+            <form class="todo-form" id="todoForm">
+              <input type="text" class="todo-input" id="todoInput" placeholder="Add a task..." />
+              <button type="submit" class="todo-add">Add</button>
+            </form>
+            <ul class="todo-list" id="todoList"></ul>
+          </div>
+        </div>
       </div>
-      <div class="slider-row">
-        <span>Custom:</span>
-        <input type="range" id="customSlider" min="1" max="90" value="25" />
-        <span id="sliderVal">25m</span>
+    </section>
+
+    <!-- INTERFACE 2: DECLUTTERED ACTIVE TIMER -->
+    <section class="screen" id="focusScreen">
+      <div class="focus-screen-inner">
+        <div class="focus-status" id="focusStatus">Focus Mode</div>
+
+        <div class="timer-ring-wrap">
+          <svg class="progress-ring" width="100%" height="100%" viewBox="0 0 300 300">
+            <circle class="progress-ring-bg" cx="150" cy="150" r="136"></circle>
+            <circle class="progress-ring-bar" id="progressBar" cx="150" cy="150" r="136"></circle>
+          </svg>
+          <div class="focus-time" id="focusDisplay">50:00</div>
+          <div class="focus-task" id="focusTaskLabel"></div>
+        </div>
+
+        <div class="focus-bottom-bar">
+          <button class="ctrl-btn break-btn" id="takeBreakBtn">Take Break (2 left)</button>
+          <button class="ctrl-btn primary" id="pauseResumeBtn">Pause</button>
+          <button class="ctrl-btn ghost" id="endSessionBtn">End</button>
+        </div>
       </div>
-    </div>
-
-    <div class="plant-box">
-      <svg id="plantSvg" width="76" height="66" viewBox="0 0 80 70"></svg>
-      <div class="plant-label" id="plantLabel">Stage 1: Cozy Seed</div>
-    </div>
-
-    <div class="timer" id="display">25:00</div>
-
-    <div class="controls">
-      <button class="btn-primary" id="startBtn">Start</button>
-      <button class="btn-secondary" id="resetBtn">Reset</button>
-    </div>
-
-    <button class="sound-btn" id="soundBtn">🌧 Soft Rain: Off</button>
-
-    <div class="todo-section">
-      <div class="todo-title">
-        <span>Study Tasks</span>
-        <span id="taskCounter">0 done</span>
-      </div>
-      <form class="todo-form" id="todoForm">
-        <input type="text" class="todo-input" id="todoInput" placeholder="Add a quick task..." />
-        <button type="submit" class="todo-add-btn">+</button>
-      </form>
-      <ul class="todo-list" id="todoList"></ul>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
-    let mode = "pomodoro";
-    let sessionType = "focus";
-    let totalSeconds = 25 * 60;
-    let remainingSeconds = totalSeconds;
-    let elapsedSeconds = 0;
-    let timerInterval = null;
-    let isRunning = false;
-
+    // Persisted Stats & Todos
     let stats = JSON.parse(localStorage.getItem("cozyStudyStats")) || {
       sessions: 0,
       streak: 0,
       lastDate: null
     };
-
     let todos = JSON.parse(localStorage.getItem("cozyStudyTodos")) || [];
 
-    const display = document.getElementById("display");
-    const startBtn = document.getElementById("startBtn");
-    const resetBtn = document.getElementById("resetBtn");
-    const pomoModeBtn = document.getElementById("pomoModeBtn");
-    const swModeBtn = document.getElementById("swModeBtn");
-    const presetsWrap = document.getElementById("presetsWrap");
-    const presetBtns = document.querySelectorAll(".preset-btn");
-    const customSlider = document.getElementById("customSlider");
-    const sliderVal = document.getElementById("sliderVal");
+    // Session Configuration
+    let mode = "timer"; // "timer" | "stopwatch"
+    let focusMinutes = 50;
+    let breakCountTotal = 2;
+    let breakMinutes = 5;
+
+    // Runtime State
+    let inBreak = false;
+    let isPaused = false;
+    let breaksRemaining = 2;
+    let focusTotalSec = 50 * 60;
+    let focusRemainingSec = 50 * 60;
+    let stopwatchElapsedSec = 0;
+    let breakTotalSec = 5 * 60;
+    let breakRemainingSec = 5 * 60;
+    let tickInterval = null;
+
+    // Elements
+    const setupScreen = document.getElementById("setupScreen");
+    const focusScreen = document.getElementById("focusScreen");
+    const selectTimerBtn = document.getElementById("selectTimerBtn");
+    const selectStopwatchBtn = document.getElementById("selectStopwatchBtn");
+    const durationGroup = document.getElementById("durationGroup");
+    const durationSlider = document.getElementById("durationSlider");
+    const durationLabel = document.getElementById("durationLabel");
+    const chips = document.querySelectorAll(".chip");
+    const breakCountVal = document.getElementById("breakCountVal");
+    const breakTimeVal = document.getElementById("breakTimeVal");
+    const intentionInput = document.getElementById("intentionInput");
+    const beginSessionBtn = document.getElementById("beginSessionBtn");
+
+    const focusStatus = document.getElementById("focusStatus");
+    const focusDisplay = document.getElementById("focusDisplay");
+    const focusTaskLabel = document.getElementById("focusTaskLabel");
+    const takeBreakBtn = document.getElementById("takeBreakBtn");
+    const pauseResumeBtn = document.getElementById("pauseResumeBtn");
+    const endSessionBtn = document.getElementById("endSessionBtn");
+    const progressBar = document.getElementById("progressBar");
+
+    const themeBtn = document.getElementById("themeBtn");
+    const soundBtn = document.getElementById("soundBtn");
     const sessionCountEl = document.getElementById("sessionCount");
     const streakCountEl = document.getElementById("streakCount");
     const plantSvg = document.getElementById("plantSvg");
-    const plantLabel = document.getElementById("plantLabel");
-    const soundBtn = document.getElementById("soundBtn");
-    const themeBtn = document.getElementById("themeBtn");
+    const plantStage = document.getElementById("plantStage");
+    const plantDesc = document.getElementById("plantDesc");
+
     const todoForm = document.getElementById("todoForm");
     const todoInput = document.getElementById("todoInput");
     const todoList = document.getElementById("todoList");
     const taskCounter = document.getElementById("taskCounter");
+
+    // Progress Ring Setup
+    const radius = 136;
+    const circumference = 2 * Math.PI * radius;
+    progressBar.style.strokeDasharray = circumference;
+    progressBar.style.strokeDashoffset = 0;
+
+    function setRingProgress(fraction) {
+      const clamped = Math.max(0, Math.min(1, fraction));
+      progressBar.style.strokeDashoffset = circumference * (1 - clamped);
+    }
 
     // Theme Memory
     if (localStorage.getItem("cozyDarkMode") === "true") {
       document.body.classList.add("dark-mode");
       themeBtn.textContent = "☀️";
     }
-
     themeBtn.addEventListener("click", () => {
       document.body.classList.toggle("dark-mode");
       const isDark = document.body.classList.contains("dark-mode");
@@ -453,51 +854,92 @@
       localStorage.setItem("cozyDarkMode", isDark);
     });
 
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60).toString().padStart(2, "0");
-      const s = (sec % 60).toString().padStart(2, "0");
-      return `${m}:${s}`;
+    // Ambient Soft Rain
+    let audioCtx = null;
+    let rainNode = null;
+    let soundOn = false;
+    soundBtn.addEventListener("click", () => {
+      if (!soundOn) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufferSize = 2 * audioCtx.sampleRate;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (last + 0.02 * white) / 1.02;
+          last = data[i];
+          data[i] *= 0.8;
+        }
+        rainNode = audioCtx.createBufferSource();
+        rainNode.buffer = buffer;
+        rainNode.loop = true;
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.08;
+        rainNode.connect(gain);
+        gain.connect(audioCtx.destination);
+        rainNode.start();
+        soundOn = true;
+        soundBtn.style.background = "var(--sea-nymph)";
+        soundBtn.style.color = "#fff";
+      } else {
+        if (rainNode) rainNode.stop();
+        if (audioCtx) audioCtx.close();
+        soundOn = false;
+        soundBtn.style.background = "";
+        soundBtn.style.color = "";
+      }
+    });
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.2);
+      } catch (e) {}
     }
 
-    function updateDisplay() {
-      const value = mode === "pomodoro" ? remainingSeconds : elapsedSeconds;
-      display.textContent = formatTime(value);
-      document.title = `${formatTime(value)} — Cozy Study V2`;
-    }
-
-    function updatePlantAndStats() {
+    // Plant & Stats
+    function renderStats() {
       sessionCountEl.textContent = stats.sessions;
       streakCountEl.textContent = stats.streak;
-
       const pot = `<path d="M26 50 H54 L50 66 H30 Z" fill="#E0B973" stroke="#5180A1" stroke-width="2"/>`;
       let plant = "";
-      let label = "";
-
       if (stats.sessions === 0) {
         plant = `<circle cx="40" cy="46" r="5" fill="#78A39B"/>`;
-        label = "Stage 1: Cozy Seed (Finish 1 session!)";
+        plantStage.textContent = "Cozy Seed";
+        plantDesc.textContent = "Finish a session to sprout your plant.";
       } else if (stats.sessions < 3) {
         plant = `<path d="M40 50 V34" stroke="#78A39B" stroke-width="4" stroke-linecap="round"/>
                  <ellipse cx="33" cy="34" rx="7" ry="4" transform="rotate(-25 33 34)" fill="#78A39B"/>`;
-        label = "Stage 2: Tiny Sprout";
+        plantStage.textContent = "Tiny Sprout";
+        plantDesc.textContent = "Keep going! Next stage at 3 sessions.";
       } else if (stats.sessions < 6) {
         plant = `<path d="M40 50 V26" stroke="#78A39B" stroke-width="4" stroke-linecap="round"/>
                  <ellipse cx="32" cy="34" rx="8" ry="4" transform="rotate(-25 32 34)" fill="#78A39B"/>
                  <ellipse cx="48" cy="30" rx="8" ry="4" transform="rotate(25 48 30)" fill="#78A39B"/>`;
-        label = "Stage 3: Growing Leaf";
+        plantStage.textContent = "Growing Leaf";
+        plantDesc.textContent = "Almost there! Full bloom at 6 sessions.";
       } else {
         plant = `<path d="M40 50 V22" stroke="#78A39B" stroke-width="4" stroke-linecap="round"/>
                  <ellipse cx="31" cy="34" rx="9" ry="4.5" transform="rotate(-25 31 34)" fill="#78A39B"/>
                  <ellipse cx="49" cy="32" rx="9" ry="4.5" transform="rotate(25 49 32)" fill="#78A39B"/>
                  <circle cx="40" cy="18" r="8" fill="#E0B973" stroke="#5180A1" stroke-width="2"/>`;
-        label = "Stage 4: Full Bloom!";
+        plantStage.textContent = "Full Bloom";
+        plantDesc.textContent = "Your desk plant is thriving.";
       }
-
       plantSvg.innerHTML = plant + pot;
-      plantLabel.textContent = label;
     }
 
-    function recordSession() {
+    function recordCompletedSession() {
       const today = new Date().toDateString();
       if (stats.lastDate !== today) {
         const yesterday = new Date(Date.now() - 86400000).toDateString();
@@ -506,187 +948,38 @@
       }
       stats.sessions += 1;
       localStorage.setItem("cozyStudyStats", JSON.stringify(stats));
-      updatePlantAndStats();
+      renderStats();
     }
 
-    function playChime() {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-      gain.gain.setValueAtTime(0.15, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 1.2);
-    }
-
-    function toggleTimer() {
-      if (isRunning) {
-        clearInterval(timerInterval);
-        isRunning = false;
-        startBtn.textContent = "Resume";
-      } else {
-        isRunning = true;
-        startBtn.textContent = "Pause";
-        timerInterval = setInterval(() => {
-          if (mode === "pomodoro") {
-            if (remainingSeconds > 0) {
-              remainingSeconds--;
-              updateDisplay();
-            } else {
-              clearInterval(timerInterval);
-              isRunning = false;
-              startBtn.textContent = "Start";
-              playChime();
-              if (sessionType === "focus") recordSession();
-              remainingSeconds = totalSeconds;
-              updateDisplay();
-            }
-          } else {
-            elapsedSeconds++;
-            updateDisplay();
-          }
-        }, 1000);
-      }
-    }
-
-    function resetTimer() {
-      clearInterval(timerInterval);
-      isRunning = false;
-      startBtn.textContent = "Start";
-      if (mode === "pomodoro") {
-        remainingSeconds = totalSeconds;
-      } else {
-        elapsedSeconds = 0;
-      }
-      updateDisplay();
-    }
-
-    // Mode Switching
-    pomoModeBtn.addEventListener("click", () => {
-      mode = "pomodoro";
-      pomoModeBtn.classList.add("active");
-      swModeBtn.classList.remove("active");
-      presetsWrap.classList.remove("hidden");
-      document.body.classList.toggle("break-mode", sessionType === "break");
-      resetTimer();
-    });
-
-    swModeBtn.addEventListener("click", () => {
-      mode = "stopwatch";
-      swModeBtn.classList.add("active");
-      pomoModeBtn.classList.remove("active");
-      presetsWrap.classList.add("hidden");
-      document.body.classList.remove("break-mode");
-      resetTimer();
-    });
-
-    presetBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        presetBtns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const mins = parseInt(btn.dataset.min, 10);
-        totalSeconds = mins * 60;
-        customSlider.value = mins;
-        sliderVal.textContent = `${mins}m`;
-        sessionType = btn.dataset.type;
-        document.body.classList.toggle("break-mode", sessionType === "break");
-        resetTimer();
-      });
-    });
-
-    customSlider.addEventListener("input", () => {
-      const mins = parseInt(customSlider.value, 10);
-      sliderVal.textContent = `${mins}m`;
-      totalSeconds = mins * 60;
-      sessionType = "focus";
-      presetBtns.forEach((b) => b.classList.remove("active"));
-      document.body.classList.remove("break-mode");
-      resetTimer();
-    });
-
-    startBtn.addEventListener("click", toggleTimer);
-    resetBtn.addEventListener("click", resetTimer);
-
-    // Built-in Soft Rain Generator
-    let audioCtx = null;
-    let rainNode = null;
-    let soundOn = false;
-
-    soundBtn.addEventListener("click", () => {
-      if (!soundOn) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const bufferSize = 2 * audioCtx.sampleRate;
-        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const output = noiseBuffer.getChannelData(0);
-        let lastOut = 0.0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          output[i] = (lastOut + 0.02 * white) / 1.02;
-          lastOut = output[i];
-          output[i] *= 0.8;
-        }
-        rainNode = audioCtx.createBufferSource();
-        rainNode.buffer = noiseBuffer;
-        rainNode.loop = true;
-
-        const gainNode = audioCtx.createGain();
-        gainNode.gain.value = 0.08;
-        rainNode.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-        rainNode.start();
-
-        soundOn = true;
-        soundBtn.classList.add("on");
-        soundBtn.textContent = "🌧 Soft Rain: On";
-      } else {
-        if (rainNode) rainNode.stop();
-        if (audioCtx) audioCtx.close();
-        soundOn = false;
-        soundBtn.classList.remove("on");
-        soundBtn.textContent = "🌧 Soft Rain: Off";
-      }
-    });
-
-    // To-Do List Logic
-    function saveTodos() {
-      localStorage.setItem("cozyStudyTodos", JSON.stringify(todos));
-      renderTodos();
-    }
-
+    // Todos
     function renderTodos() {
       todoList.innerHTML = "";
-      let doneCount = 0;
-      todos.forEach((todo, index) => {
-        if (todo.done) doneCount++;
+      let done = 0;
+      todos.forEach((t, i) => {
+        if (t.done) done++;
         const li = document.createElement("li");
-        li.className = `todo-item ${todo.done ? "done" : ""}`;
-
+        li.className = `todo-item ${t.done ? "done" : ""}`;
         const left = document.createElement("div");
         left.className = "todo-left";
-        left.innerHTML = `<input type="checkbox" ${todo.done ? "checked" : ""} /><span></span>`;
-        left.querySelector("span").textContent = todo.text;
+        left.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""} /><span></span>`;
+        left.querySelector("span").textContent = t.text;
         left.addEventListener("click", () => {
-          todos[index].done = !todos[index].done;
-          saveTodos();
+          todos[i].done = !todos[i].done;
+          localStorage.setItem("cozyStudyTodos", JSON.stringify(todos));
+          renderTodos();
         });
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "todo-del";
-        delBtn.textContent = "✕";
-        delBtn.addEventListener("click", () => {
-          todos.splice(index, 1);
-          saveTodos();
+        const del = document.createElement("button");
+        del.className = "todo-del";
+        del.textContent = "✕";
+        del.addEventListener("click", () => {
+          todos.splice(i, 1);
+          localStorage.setItem("cozyStudyTodos", JSON.stringify(todos));
+          renderTodos();
         });
-
-        li.appendChild(left);
-        li.appendChild(delBtn);
+        li.append(left, del);
         todoList.appendChild(li);
       });
-      taskCounter.textContent = `${doneCount} done`;
+      taskCounter.textContent = `${done} done`;
     }
 
     todoForm.addEventListener("submit", (e) => {
@@ -695,12 +988,189 @@
       if (!text) return;
       todos.push({ text, done: false });
       todoInput.value = "";
-      saveTodos();
+      localStorage.setItem("cozyStudyTodos", JSON.stringify(todos));
+      renderTodos();
+    });
+
+    // Setup Interface Logic
+    selectTimerBtn.addEventListener("click", () => {
+      mode = "timer";
+      selectTimerBtn.classList.add("active");
+      selectStopwatchBtn.classList.remove("active");
+      durationGroup.classList.remove("hidden");
+    });
+
+    selectStopwatchBtn.addEventListener("click", () => {
+      mode = "stopwatch";
+      selectStopwatchBtn.classList.add("active");
+      selectTimerBtn.classList.remove("active");
+      durationGroup.classList.add("hidden");
+    });
+
+    durationSlider.addEventListener("input", () => {
+      focusMinutes = parseInt(durationSlider.value, 10);
+      durationLabel.textContent = `${focusMinutes} min`;
+      chips.forEach((c) => c.classList.toggle("active", parseInt(c.dataset.min, 10) === focusMinutes));
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        focusMinutes = parseInt(chip.dataset.min, 10);
+        durationSlider.value = focusMinutes;
+        durationLabel.textContent = `${focusMinutes} min`;
+        chips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+      });
+    });
+
+    document.getElementById("breakCountMinus").addEventListener("click", () => {
+      breakCountTotal = Math.max(0, breakCountTotal - 1);
+      breakCountVal.textContent = breakCountTotal;
+    });
+    document.getElementById("breakCountPlus").addEventListener("click", () => {
+      breakCountTotal = Math.min(8, breakCountTotal + 1);
+      breakCountVal.textContent = breakCountTotal;
+    });
+
+    document.getElementById("breakTimeMinus").addEventListener("click", () => {
+      breakMinutes = Math.max(1, breakMinutes - 1);
+      breakTimeVal.textContent = `${breakMinutes}m`;
+    });
+    document.getElementById("breakTimePlus").addEventListener("click", () => {
+      breakMinutes = Math.min(30, breakMinutes + 1);
+      breakTimeVal.textContent = `${breakMinutes}m`;
+    });
+
+    // Formatting
+    function formatTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
+    }
+
+    function updateFocusUI() {
+      if (inBreak) {
+        focusStatus.textContent = "Break Time — Rest your eyes";
+        focusDisplay.textContent = formatTime(breakRemainingSec);
+        document.title = `${formatTime(breakRemainingSec)} — Break`;
+        setRingProgress(breakRemainingSec / breakTotalSec);
+        takeBreakBtn.textContent = "Return to Focus";
+        takeBreakBtn.disabled = false;
+      } else {
+        focusStatus.textContent = isPaused ? "Paused" : (mode === "timer" ? "Focus Mode" : "Stopwatch Focus");
+        const val = mode === "timer" ? focusRemainingSec : stopwatchElapsedSec;
+        focusDisplay.textContent = formatTime(val);
+        document.title = `${formatTime(val)} — Loom & Leaf`;
+        if (mode === "timer") {
+          setRingProgress(focusRemainingSec / focusTotalSec);
+        } else {
+          setRingProgress((stopwatchElapsedSec % 60) / 60);
+        }
+        if (breakCountTotal === 0) {
+          takeBreakBtn.textContent = "No breaks set";
+          takeBreakBtn.disabled = true;
+        } else if (breaksRemaining > 0) {
+          takeBreakBtn.textContent = `Take Break (${breaksRemaining} left)`;
+          takeBreakBtn.disabled = false;
+        } else {
+          takeBreakBtn.textContent = "0 breaks left";
+          takeBreakBtn.disabled = true;
+        }
+      }
+      pauseResumeBtn.textContent = isPaused ? "Resume" : "Pause";
+    }
+
+    function startTicker() {
+      clearInterval(tickInterval);
+      tickInterval = setInterval(() => {
+        if (isPaused) return;
+        if (inBreak) {
+          if (breakRemainingSec > 0) {
+            breakRemainingSec--;
+          } else {
+            // Break finished automatically -> back to focus
+            playChime();
+            inBreak = false;
+            document.body.classList.remove("break-active");
+          }
+        } else {
+          if (mode === "timer") {
+            if (focusRemainingSec > 0) {
+              focusRemainingSec--;
+            } else {
+              playChime();
+              recordCompletedSession();
+              clearInterval(tickInterval);
+              exitToSetup();
+              return;
+            }
+          } else {
+            stopwatchElapsedSec++;
+          }
+        }
+        updateFocusUI();
+      }, 1000);
+    }
+
+    function exitToSetup() {
+      clearInterval(tickInterval);
+      inBreak = false;
+      isPaused = false;
+      document.body.classList.remove("break-active");
+      focusScreen.classList.remove("active");
+      setupScreen.classList.add("active");
+      document.title = "Loom & Leaf — Study Timer";
+    }
+
+    // Start Session -> Switch to Interface 2
+    beginSessionBtn.addEventListener("click", () => {
+      focusTotalSec = focusMinutes * 60;
+      focusRemainingSec = focusTotalSec;
+      stopwatchElapsedSec = 0;
+      breaksRemaining = breakCountTotal;
+      breakTotalSec = breakMinutes * 60;
+      breakRemainingSec = breakTotalSec;
+      inBreak = false;
+      isPaused = false;
+
+      focusTaskLabel.textContent = intentionInput.value.trim();
+      setupScreen.classList.remove("active");
+      focusScreen.classList.add("active");
+      document.body.classList.remove("break-active");
+      updateFocusUI();
+      startTicker();
+    });
+
+    // Break Button (Starts real break countdown or returns early)
+    takeBreakBtn.addEventListener("click", () => {
+      if (inBreak) {
+        inBreak = false;
+        document.body.classList.remove("break-active");
+      } else if (breaksRemaining > 0) {
+        breaksRemaining--;
+        breakRemainingSec = breakTotalSec;
+        inBreak = true;
+        isPaused = false;
+        document.body.classList.add("break-active");
+      }
+      updateFocusUI();
+    });
+
+    pauseResumeBtn.addEventListener("click", () => {
+      isPaused = !isPaused;
+      updateFocusUI();
+    });
+
+    endSessionBtn.addEventListener("click", () => {
+      if (mode === "stopwatch" && stopwatchElapsedSec >= 60) {
+        recordCompletedSession();
+      }
+      exitToSetup();
     });
 
     // Init
-    updateDisplay();
-    updatePlantAndStats();
+    renderStats();
     renderTodos();
   </script>
 </body>
