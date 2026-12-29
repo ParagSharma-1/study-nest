@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Nest — Focus Timer & Stopwatch</title>
-  <meta name="description" content="Study Nest is a calm, minimal study timer and stopwatch with structured breaks, session summaries, and task tracking." />
+  <title>Study Nest — Focus Timer, Stopwatch & Study Book</title>
+  <meta name="description" content="Study Nest is a calm study timer and stopwatch with structured breaks, session journals, a custom study book, and task tracking." />
   <style>
     :root {
       --harvest-gold: #E0B973;
@@ -21,6 +21,7 @@
       --border: rgba(81, 128, 161, 0.18);
       --shadow: 0 20px 50px rgba(36, 54, 66, 0.08);
       --radius: 20px;
+      --book-cover: #5180A1;
     }
 
     body.dark-mode {
@@ -61,12 +62,14 @@
     /* Top Navigation Bar */
     .navbar {
       width: 100%;
-      max-width: 1000px;
+      max-width: 1040px;
       margin: 0 auto;
       padding: 18px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -77,6 +80,7 @@
       font-size: 1.08rem;
       letter-spacing: -0.01em;
       color: var(--smalt-blue);
+      cursor: pointer;
     }
 
     body.dark-mode .brand {
@@ -94,17 +98,37 @@
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .stat-pill {
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 6px 13px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .nav-book-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 7px 14px;
       border-radius: 99px;
       font-size: 0.82rem;
       font-weight: 600;
-      color: var(--ink-muted);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .nav-book-btn:hover,
+    .nav-book-btn.active-screen {
+      background: var(--smalt-blue);
+      border-color: var(--smalt-blue);
+      color: #fff;
     }
 
     .icon-btn {
@@ -118,7 +142,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       transition: transform 0.15s ease, background 0.2s ease;
     }
 
@@ -136,7 +160,7 @@
     .main-wrap {
       flex: 1;
       width: 100%;
-      max-width: 960px;
+      max-width: 1000px;
       margin: 0 auto;
       padding: 8px 24px 40px;
       display: flex;
@@ -171,7 +195,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 32px;
+      padding: 30px;
       box-shadow: var(--shadow);
     }
 
@@ -185,7 +209,7 @@
     .card-subtitle {
       font-size: 0.9rem;
       color: var(--ink-muted);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .segmented {
@@ -195,7 +219,7 @@
       border: 1px solid var(--border);
       padding: 5px;
       border-radius: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .seg-btn {
@@ -217,7 +241,7 @@
     }
 
     .field-group {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .field-label {
@@ -334,7 +358,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       font-size: 0.85rem;
       font-weight: 600;
     }
@@ -346,19 +370,27 @@
       cursor: pointer;
     }
 
-    .intention-input {
+    .text-input,
+    .journal-textarea {
       width: 100%;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--ink);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       font-size: 0.92rem;
       outline: none;
     }
 
-    .intention-input:focus {
+    .text-input:focus,
+    .journal-textarea:focus {
       border-color: var(--smalt-blue);
+    }
+
+    .journal-textarea {
+      min-height: 105px;
+      resize: vertical;
+      line-height: 1.5;
     }
 
     .btn-start {
@@ -366,14 +398,13 @@
       background: var(--harvest-gold);
       color: #2d210b;
       border: none;
-      padding: 15px 24px;
+      padding: 14px 22px;
       border-radius: 14px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 0 var(--harvest-gold-dark);
       transition: transform 0.1s ease, filter 0.15s ease;
-      margin-top: 6px;
     }
 
     .btn-start:hover {
@@ -383,6 +414,21 @@
     .btn-start:active {
       transform: translateY(2px);
       box-shadow: 0 2px 0 var(--harvest-gold-dark);
+    }
+
+    .btn-secondary-action {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary-action:hover {
+      background: var(--hampton);
     }
 
     /* Right Card: Plant & Tasks */
@@ -460,7 +506,7 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      max-height: 210px;
+      max-height: 200px;
       overflow-y: auto;
     }
 
@@ -648,18 +694,25 @@
       color: var(--ink-muted);
     }
 
-    /* ================= SCREEN 3: SESSION SUMMARY ================= */
+    /* ================= SCREEN 3: SESSION SUMMARY & JOURNAL ================= */
     .summary-card {
-      max-width: 520px;
+      max-width: 600px;
       margin: 0 auto;
-      text-align: center;
+    }
+
+    .summary-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .summary-stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin: 20px 0;
+      margin: 18px 0;
     }
 
     .summary-box {
@@ -667,6 +720,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
+      text-align: center;
     }
 
     .summary-box span {
@@ -686,13 +740,243 @@
       color: var(--harvest-gold);
     }
 
-    @media (max-width: 780px) {
-      .setup-grid {
+    .mood-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .mood-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mood-chip.selected {
+      background: var(--smalt-blue);
+      border-color: var(--smalt-blue);
+      color: #fff;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .action-row .btn-start {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    /* ================= SCREEN 4: STUDY BOOK ================= */
+    .book-layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .book-cover-card {
+      background: var(--book-cover);
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      border-left: 8px solid rgba(255, 255, 255, 0.25);
+      transition: background-color 0.3s ease;
+    }
+
+    .book-cover-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .book-cover-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .book-cover-meta {
+      font-size: 0.82rem;
+      opacity: 0.9;
+      margin-bottom: 18px;
+    }
+
+    .color-swatches {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0 16px;
+    }
+
+    .swatch-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .swatch-btn.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px #fff;
+    }
+
+    .book-controls-box {
+      background: rgba(0, 0, 0, 0.16);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .book-controls-box label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .book-controls-box input[type="text"] {
+      width: 100%;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      color: #243642;
+      background: #fff;
+      outline: none;
+    }
+
+    .book-toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding-top: 4px;
+    }
+
+    .book-entries-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .book-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .book-toolbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .small-btn:hover {
+      background: var(--hampton);
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .entry-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--book-cover);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .entry-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .entry-topic {
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .entry-text {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+
+    .typewriter-cursor::after {
+      content: "|";
+      margin-left: 2px;
+      animation: blink 0.8s infinite;
+      color: var(--smalt-blue);
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .empty-book {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 820px) {
+      .setup-grid,
+      .book-layout {
         grid-template-columns: 1fr;
       }
 
-      .card {
-        padding: 24px 20px;
+      .card,
+      .book-entries-card {
+        padding: 22px 18px;
       }
 
       .timer-ring-wrap {
@@ -712,13 +996,14 @@
 </head>
 <body>
   <header class="navbar">
-    <div class="brand">
+    <div class="brand" id="brandHomeBtn" title="Return to Setup">
       <span class="brand-dot"></span>
       <span>Study Nest</span>
     </div>
     <div class="nav-actions">
       <div class="stat-pill">🔥 <span id="streakCount">0</span> streak</div>
       <div class="stat-pill hide-mobile">🌿 <span id="sessionCount">0</span> sessions</div>
+      <button class="nav-book-btn" id="openBookNavBtn">📖 Study Book (<span id="entryCountBadge">0</span>)</button>
       <button class="icon-btn active-toggle" id="chimeBtn" title="Toggle Completion Chime">🔔</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Soft Rain">🌧</button>
       <button class="icon-btn" id="themeBtn" title="Toggle Night Mode">🌙</button>
@@ -782,7 +1067,7 @@
             <div class="field-label">
               <span>Session focus (optional)</span>
             </div>
-            <input type="text" class="intention-input" id="intentionInput" placeholder="e.g., Organic chemistry practice" />
+            <input type="text" class="text-input" id="intentionInput" placeholder="e.g., Organic chemistry practice" />
           </div>
 
           <button class="btn-start" id="beginSessionBtn">Start Session</button>
@@ -793,7 +1078,7 @@
             <svg id="plantSvg" width="64" height="60" viewBox="0 0 80 70"></svg>
             <div class="plant-info">
               <h3 id="plantStage">Cozy Seed</h3>
-              <p id="plantDesc">Finish sessions to grow your nest plant.</p>
+              <p id="plantDesc">Finish sessions to grow your plant.</p>
             </div>
           </div>
 
@@ -834,11 +1119,16 @@
       </div>
     </section>
 
-    <!-- INTERFACE 3: SESSION SUMMARY -->
+    <!-- INTERFACE 3: SESSION SUMMARY & JOURNAL ENTRY -->
     <section class="screen" id="summaryScreen">
       <div class="card summary-card">
-        <h2 class="card-title" id="summaryHeading">Session Complete</h2>
-        <p class="card-subtitle" id="summarySubtext">Nice work staying focused in Study Nest.</p>
+        <div class="summary-top-row">
+          <div>
+            <h2 class="card-title" id="summaryHeading">Session Complete</h2>
+            <p class="card-subtitle" id="summarySubtext" style="margin-bottom: 0;">Write a short note for your Study Book.</p>
+          </div>
+          <button class="small-btn" id="testChimeBtn" type="button">🔊 Test Chime</button>
+        </div>
 
         <div class="summary-stats">
           <div class="summary-box">
@@ -851,7 +1141,76 @@
           </div>
         </div>
 
-        <button class="btn-start" id="backToSetupBtn">Back to Study Nest</button>
+        <div class="field-group">
+          <div class="field-label">
+            <span>How did this session feel?</span>
+          </div>
+          <div class="mood-row" id="moodRow">
+            <button type="button" class="mood-chip selected" data-mood="✨ Deep Flow">✨ Deep Flow</button>
+            <button type="button" class="mood-chip" data-mood="🌿 Steady">🌿 Steady</button>
+            <button type="button" class="mood-chip" data-mood="🌤 Distracted">🌤 Distracted</button>
+            <button type="button" class="mood-chip" data-mood="🌙 Tired">🌙 Tired</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>Session reflection</span>
+            <span style="font-size: 0.76rem; color: var(--ink-muted);">Saves to your Study Book</span>
+          </div>
+          <textarea class="journal-textarea" id="journalInput" placeholder="What did you cover, understand, or get stuck on?"></textarea>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-start" id="saveEntryBtn">Save to Study Book</button>
+          <button type="button" class="btn-secondary-action" id="skipJournalBtn">Skip & Return</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERFACE 4: STUDY BOOK -->
+    <section class="screen" id="bookScreen">
+      <div class="book-layout">
+        <aside class="book-cover-card" id="bookCoverCard">
+          <div class="book-cover-tag">Personal Study Journal</div>
+          <div class="book-cover-title" id="bookDisplayTitle">My Study Book</div>
+          <div class="book-cover-meta"><span id="bookEntryTotal">0</span> session entries</div>
+
+          <div class="book-controls-box">
+            <label for="bookNameInput">Book Name</label>
+            <input type="text" id="bookNameInput" maxlength="40" placeholder="Name your book..." />
+
+            <label>Book Color</label>
+            <div class="color-swatches" id="colorSwatches">
+              <button type="button" class="swatch-btn active" data-color="#5180A1" style="background: #5180A1;" title="Smalt Blue"></button>
+              <button type="button" class="swatch-btn" data-color="#78A39B" style="background: #78A39B;" title="Sea Nymph"></button>
+              <button type="button" class="swatch-btn" data-color="#E0B973" style="background: #E0B973;" title="Harvest Gold"></button>
+              <button type="button" class="swatch-btn" data-color="#C9986B" style="background: #C9986B;" title="Warm Calico"></button>
+            </div>
+
+            <div class="book-toggle-line">
+              <label for="typewriterToggle">Typewriter animation</label>
+              <input type="checkbox" id="typewriterToggle" checked />
+            </div>
+          </div>
+        </aside>
+
+        <div class="book-entries-card">
+          <div class="book-toolbar">
+            <div>
+              <h2 class="card-title" style="margin-bottom: 2px;">Session Entries</h2>
+              <p class="card-subtitle" style="margin-bottom: 0;">Your reflections from past focus sessions.</p>
+            </div>
+            <div class="book-toolbar-actions">
+              <button type="button" class="small-btn" id="replayTypewriterBtn">▶ Replay Typing</button>
+              <button type="button" class="small-btn" id="exportBookBtn">⬇ Export .TXT</button>
+              <button type="button" class="small-btn" id="clearBookBtn">Clear All</button>
+              <button type="button" class="small-btn" id="backFromBookBtn">← Setup</button>
+            </div>
+          </div>
+
+          <div class="entry-list" id="entryList"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -860,7 +1219,8 @@
     const STORAGE_KEYS = {
       stats: "studyNestStats",
       todos: "studyNestTodos",
-      dark: "studyNestDarkMode"
+      dark: "studyNestDarkMode",
+      book: "studyNestBookData"
     };
 
     let stats = JSON.parse(localStorage.getItem(STORAGE_KEYS.stats)) || {
@@ -869,15 +1229,21 @@
       lastDate: null
     };
     let todos = JSON.parse(localStorage.getItem(STORAGE_KEYS.todos)) || [];
+    let bookData = JSON.parse(localStorage.getItem(STORAGE_KEYS.book)) || {
+      title: "My Study Book",
+      color: "#5180A1",
+      typewriter: true,
+      entries: []
+    };
 
-    // Config
+    // Session Config
     let mode = "timer"; // "timer" | "stopwatch"
     let focusMinutes = 50;
     let breakCountTotal = 2;
     let breakMinutes = 5;
     let chimeEnabled = true;
 
-    // Runtime
+    // Runtime State
     let inBreak = false;
     let isPaused = false;
     let breaksRemaining = 2;
@@ -887,11 +1253,64 @@
     let breakTotalSec = 5 * 60;
     let breakRemainingSec = 5 * 60;
     let tickInterval = null;
+    let lastSessionSummary = { durationText: "0m", breaksText: "0 / 0", topic: "" };
+    let selectedMood = "✨ Deep Flow";
+    let typingTimers = [];
+
+    // Shared Web Audio Context (unlocked on user interaction)
+    let sharedAudioCtx = null;
+    function getAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+        sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx.state === "suspended") {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function playChime(force = false) {
+      if (!chimeEnabled && !force) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const doPlay = () => {
+          const now = ctx.currentTime;
+          const notes = [523.25, 783.99]; // C5 then G5 soft chime
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            const startAt = now + idx * 0.22;
+            osc.frequency.setValueAtTime(freq, startAt);
+            gain.gain.setValueAtTime(0.001, startAt);
+            gain.gain.exponentialRampToValueAtTime(0.18, startAt + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0008, startAt + 1.1);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startAt);
+            osc.stop(startAt + 1.15);
+          });
+        };
+        if (ctx.state === "suspended") {
+          ctx.resume().then(doPlay).catch(() => {});
+        } else {
+          doPlay();
+        }
+      } catch (e) {}
+    }
 
     // Elements
     const setupScreen = document.getElementById("setupScreen");
     const focusScreen = document.getElementById("focusScreen");
     const summaryScreen = document.getElementById("summaryScreen");
+    const bookScreen = document.getElementById("bookScreen");
+
+    const brandHomeBtn = document.getElementById("brandHomeBtn");
+    const openBookNavBtn = document.getElementById("openBookNavBtn");
+    const entryCountBadge = document.getElementById("entryCountBadge");
 
     const selectTimerBtn = document.getElementById("selectTimerBtn");
     const selectStopwatchBtn = document.getElementById("selectStopwatchBtn");
@@ -917,7 +1336,23 @@
     const summarySubtext = document.getElementById("summarySubtext");
     const summaryFocusTime = document.getElementById("summaryFocusTime");
     const summaryBreaksUsed = document.getElementById("summaryBreaksUsed");
-    const backToSetupBtn = document.getElementById("backToSetupBtn");
+    const journalInput = document.getElementById("journalInput");
+    const moodRow = document.getElementById("moodRow");
+    const saveEntryBtn = document.getElementById("saveEntryBtn");
+    const skipJournalBtn = document.getElementById("skipJournalBtn");
+    const testChimeBtn = document.getElementById("testChimeBtn");
+
+    const bookCoverCard = document.getElementById("bookCoverCard");
+    const bookDisplayTitle = document.getElementById("bookDisplayTitle");
+    const bookEntryTotal = document.getElementById("bookEntryTotal");
+    const bookNameInput = document.getElementById("bookNameInput");
+    const colorSwatches = document.getElementById("colorSwatches");
+    const typewriterToggle = document.getElementById("typewriterToggle");
+    const entryList = document.getElementById("entryList");
+    const replayTypewriterBtn = document.getElementById("replayTypewriterBtn");
+    const exportBookBtn = document.getElementById("exportBookBtn");
+    const clearBookBtn = document.getElementById("clearBookBtn");
+    const backFromBookBtn = document.getElementById("backFromBookBtn");
 
     const chimeBtn = document.getElementById("chimeBtn");
     const themeBtn = document.getElementById("themeBtn");
@@ -933,6 +1368,27 @@
     const todoList = document.getElementById("todoList");
     const taskCounter = document.getElementById("taskCounter");
 
+    // Screen Navigation
+    function showScreen(targetScreen) {
+      [setupScreen, focusScreen, summaryScreen, bookScreen].forEach((s) => s.classList.remove("active"));
+      targetScreen.classList.add("active");
+      openBookNavBtn.classList.toggle("active-screen", targetScreen === bookScreen);
+    }
+
+    brandHomeBtn.addEventListener("click", () => {
+      if (focusScreen.classList.contains("active")) return;
+      showScreen(setupScreen);
+    });
+
+    openBookNavBtn.addEventListener("click", () => {
+      if (focusScreen.classList.contains("active")) return;
+      renderBookEntries(bookData.typewriter);
+      showScreen(bookScreen);
+    });
+
+    backFromBookBtn.addEventListener("click", () => showScreen(setupScreen));
+
+    // Progress Ring
     const radius = 136;
     const circumference = 2 * Math.PI * radius;
     progressBar.style.strokeDasharray = circumference;
@@ -943,6 +1399,7 @@
       progressBar.style.strokeDashoffset = circumference * (1 - clamped);
     }
 
+    // Theme & Sound Controls
     if (localStorage.getItem(STORAGE_KEYS.dark) === "true") {
       document.body.classList.add("dark-mode");
       themeBtn.textContent = "☀️";
@@ -958,17 +1415,19 @@
       chimeEnabled = !chimeEnabled;
       chimeBtn.classList.toggle("active-toggle", chimeEnabled);
       chimeBtn.textContent = chimeEnabled ? "🔔" : "🔕";
+      if (chimeEnabled) playChime(true);
     });
 
-    // Ambient Soft Rain
-    let audioCtx = null;
+    testChimeBtn.addEventListener("click", () => playChime(true));
+
     let rainNode = null;
     let soundOn = false;
     soundBtn.addEventListener("click", () => {
       if (!soundOn) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const bufferSize = 2 * audioCtx.sampleRate;
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const bufferSize = 2 * ctx.sampleRate;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = buffer.getChannelData(0);
         let last = 0;
         for (let i = 0; i < bufferSize; i++) {
@@ -977,41 +1436,27 @@
           last = data[i];
           data[i] *= 0.8;
         }
-        rainNode = audioCtx.createBufferSource();
+        rainNode = ctx.createBufferSource();
         rainNode.buffer = buffer;
         rainNode.loop = true;
-        const gain = audioCtx.createGain();
+        const gain = ctx.createGain();
         gain.gain.value = 0.08;
         rainNode.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctx.destination);
         rainNode.start();
         soundOn = true;
         soundBtn.classList.add("active-toggle");
       } else {
-        if (rainNode) rainNode.stop();
-        if (audioCtx) audioCtx.close();
+        if (rainNode) {
+          try { rainNode.stop(); } catch (e) {}
+          rainNode = null;
+        }
         soundOn = false;
         soundBtn.classList.remove("active-toggle");
       }
     });
 
-    function playChime() {
-      if (!chimeEnabled) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-        gain.gain.setValueAtTime(0.14, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 1.2);
-      } catch (e) {}
-    }
-
+    // Stats & Desk Plant
     function renderStats() {
       sessionCountEl.textContent = stats.sessions;
       streakCountEl.textContent = stats.streak;
@@ -1055,6 +1500,7 @@
       renderStats();
     }
 
+    // Todos
     function renderTodos() {
       todoList.innerHTML = "";
       let done = 0;
@@ -1188,22 +1634,24 @@
       inBreak = false;
       isPaused = false;
       document.body.classList.remove("break-active");
-      focusScreen.classList.remove("active");
-      summaryScreen.classList.add("active");
+      showScreen(summaryScreen);
       document.title = "Session Summary — Study Nest";
 
       const loggedSec = mode === "timer"
         ? (completed ? focusTotalSec : Math.max(0, focusTotalSec - focusRemainingSec))
         : stopwatchElapsedSec;
       const loggedMin = Math.round(loggedSec / 60);
+      const durationText = loggedSec > 0 && loggedMin === 0 ? `${loggedSec}s` : `${loggedMin}m`;
       const breaksUsed = breakCountTotal - breaksRemaining;
+      const breaksText = `${breaksUsed} / ${breakCountTotal}`;
+      const topic = intentionInput.value.trim();
 
+      lastSessionSummary = { durationText, breaksText, topic };
       summaryHeading.textContent = completed ? "Session Complete" : "Session Wrapped Up";
-      summarySubtext.textContent = intentionInput.value.trim()
-        ? `Focus topic: ${intentionInput.value.trim()}`
-        : "Your progress has been saved in Study Nest.";
-      summaryFocusTime.textContent = loggedSec > 0 && loggedMin === 0 ? `${loggedSec}s` : `${loggedMin}m`;
-      summaryBreaksUsed.textContent = `${breaksUsed} / ${breakCountTotal}`;
+      summarySubtext.textContent = topic ? `Focus topic: ${topic}` : "Log a quick reflection into your Study Book.";
+      summaryFocusTime.textContent = durationText;
+      summaryBreaksUsed.textContent = breaksText;
+      journalInput.value = "";
     }
 
     function startTicker() {
@@ -1237,6 +1685,7 @@
     }
 
     beginSessionBtn.addEventListener("click", () => {
+      getAudioContext(); // Unlock audio on user gesture
       focusTotalSec = focusMinutes * 60;
       focusRemainingSec = focusTotalSec;
       stopwatchElapsedSec = 0;
@@ -1247,15 +1696,14 @@
       isPaused = false;
 
       focusTaskLabel.textContent = intentionInput.value.trim();
-      setupScreen.classList.remove("active");
-      summaryScreen.classList.remove("active");
-      focusScreen.classList.add("active");
       document.body.classList.remove("break-active");
+      showScreen(focusScreen);
       updateFocusUI();
       startTicker();
     });
 
     takeBreakBtn.addEventListener("click", () => {
+      getAudioContext();
       if (inBreak) {
         inBreak = false;
         document.body.classList.remove("break-active");
@@ -1270,6 +1718,7 @@
     });
 
     pauseResumeBtn.addEventListener("click", () => {
+      getAudioContext();
       isPaused = !isPaused;
       updateFocusUI();
     });
@@ -1281,12 +1730,176 @@
       showSummary(false);
     });
 
-    backToSetupBtn.addEventListener("click", () => {
-      summaryScreen.classList.remove("active");
-      setupScreen.classList.add("active");
-      document.title = "Study Nest — Focus Timer & Stopwatch";
+    // Mood & Study Book Logic
+    moodRow.querySelectorAll(".mood-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        moodRow.querySelectorAll(".mood-chip").forEach((c) => c.classList.remove("selected"));
+        chip.classList.add("selected");
+        selectedMood = chip.dataset.mood;
+      });
     });
 
+    function saveBookData() {
+      localStorage.setItem(STORAGE_KEYS.book, JSON.stringify(bookData));
+      entryCountBadge.textContent = bookData.entries.length;
+      bookEntryTotal.textContent = bookData.entries.length;
+    }
+
+    function applyBookTheme() {
+      document.documentElement.style.setProperty("--book-cover", bookData.color);
+      bookDisplayTitle.textContent = bookData.title || "My Study Book";
+      bookNameInput.value = bookData.title;
+      typewriterToggle.checked = bookData.typewriter;
+      colorSwatches.querySelectorAll(".swatch-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.color.toLowerCase() === bookData.color.toLowerCase());
+      });
+    }
+
+    bookNameInput.addEventListener("input", () => {
+      bookData.title = bookNameInput.value.trim() || "My Study Book";
+      bookDisplayTitle.textContent = bookData.title;
+      saveBookData();
+    });
+
+    colorSwatches.querySelectorAll(".swatch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        bookData.color = btn.dataset.color;
+        applyBookTheme();
+        saveBookData();
+      });
+    });
+
+    typewriterToggle.addEventListener("change", () => {
+      bookData.typewriter = typewriterToggle.checked;
+      saveBookData();
+    });
+
+    function clearTypingTimers() {
+      typingTimers.forEach((id) => clearInterval(id));
+      typingTimers = [];
+    }
+
+    function typeText(el, fullText, speed = 18) {
+      el.textContent = "";
+      if (!fullText) return;
+      el.classList.add("typewriter-cursor");
+      let idx = 0;
+      const timer = setInterval(() => {
+        idx++;
+        el.textContent = fullText.slice(0, idx);
+        if (idx >= fullText.length) {
+          clearInterval(timer);
+          el.classList.remove("typewriter-cursor");
+        }
+      }, speed);
+      typingTimers.push(timer);
+    }
+
+    function renderBookEntries(animate = false) {
+      clearTypingTimers();
+      entryList.innerHTML = "";
+      if (!bookData.entries.length) {
+        entryList.innerHTML = `<div class="empty-book">No entries yet. Complete a session and write a reflection to start your Study Book.</div>`;
+        return;
+      }
+
+      bookData.entries.forEach((entry, index) => {
+        const card = document.createElement("article");
+        card.className = "entry-card";
+
+        const meta = document.createElement("div");
+        meta.className = "entry-meta";
+        const leftMeta = document.createElement("span");
+        leftMeta.textContent = `${entry.dateStr} · ${entry.durationText} · ${entry.mood}`;
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "small-btn";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => {
+          bookData.entries.splice(index, 1);
+          saveBookData();
+          renderBookEntries(false);
+        });
+        meta.append(leftMeta, delBtn);
+
+        const topicEl = document.createElement("div");
+        topicEl.className = "entry-topic";
+        topicEl.textContent = entry.topic ? `Focus: ${entry.topic}` : "General Study Session";
+
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "entry-text";
+
+        card.append(meta, topicEl, bodyEl);
+        entryList.appendChild(card);
+
+        const textToShow = entry.note || "(No written reflection for this session.)";
+        if (animate && index === 0) {
+          typeText(bodyEl, textToShow, 18);
+        } else {
+          bodyEl.textContent = textToShow;
+        }
+      });
+    }
+
+    saveEntryBtn.addEventListener("click", () => {
+      const noteText = journalInput.value.trim();
+      const now = new Date();
+      const dateStr = now.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+      bookData.entries.unshift({
+        dateStr,
+        durationText: lastSessionSummary.durationText,
+        breaksText: lastSessionSummary.breaksText,
+        topic: lastSessionSummary.topic,
+        mood: selectedMood,
+        note: noteText
+      });
+      saveBookData();
+      renderBookEntries(bookData.typewriter);
+      showScreen(bookScreen);
+      document.title = `${bookData.title} — Study Nest`;
+    });
+
+    skipJournalBtn.addEventListener("click", () => {
+      showScreen(setupScreen);
+      document.title = "Study Nest — Focus Timer, Stopwatch & Study Book";
+    });
+
+    replayTypewriterBtn.addEventListener("click", () => {
+      renderBookEntries(true);
+    });
+
+    exportBookBtn.addEventListener("click", () => {
+      const lines = [
+        `${bookData.title} — Exported from Study Nest`,
+        `Total Entries: ${bookData.entries.length}`,
+        "========================================",
+        ""
+      ];
+      bookData.entries.forEach((e) => {
+        lines.push(`${e.dateStr} | ${e.durationText} | ${e.mood}`);
+        if (e.topic) lines.push(`Topic: ${e.topic}`);
+        if (e.note) lines.push(e.note);
+        lines.push("", "----------------------------------------", "");
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(bookData.title || "study-book").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    clearBookBtn.addEventListener("click", () => {
+      if (!bookData.entries.length) return;
+      bookData.entries = [];
+      saveBookData();
+      renderBookEntries(false);
+    });
+
+    // Init
+    applyBookTheme();
+    saveBookData();
     renderStats();
     renderTodos();
   </script>
