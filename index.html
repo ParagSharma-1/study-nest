@@ -185,10 +185,18 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ================= PROFILE GATE ================= */
+    /* ================= PROFILE GATE & SWITCHER ================= */
     .auth-card {
-      max-width: 480px;
+      max-width: 520px;
       margin: 0 auto;
+    }
+
+    .auth-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .auth-tabs {
@@ -235,6 +243,10 @@
       padding: 10px 14px;
     }
 
+    .saved-profile-item.current-profile {
+      border-color: var(--sea-nymph);
+    }
+
     .saved-profile-meta {
       display: flex;
       flex-direction: column;
@@ -249,6 +261,19 @@
     .saved-profile-email {
       font-size: 0.78rem;
       color: var(--ink-muted);
+    }
+
+    .active-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--sea-nymph-dark);
+      background: rgba(120, 163, 155, 0.18);
+      padding: 4px 9px;
+      border-radius: 99px;
+    }
+
+    body.dark-mode .active-tag {
+      color: var(--sea-nymph);
     }
 
     .error-msg {
@@ -1133,22 +1158,32 @@
       <div class="stat-pill hide-mobile">🌿 <span id="sessionCount">0</span> sessions</div>
       <button class="nav-pill-btn hidden" id="openAdminNavBtn" type="button">🛡️ Admin</button>
       <button class="nav-pill-btn" id="openBookNavBtn" type="button">📖 Study Book (<span id="entryCountBadge">0</span>)</button>
-      <button class="nav-pill-btn" id="logoutBtn" type="button">Switch Profile</button>
+      <button class="nav-pill-btn" id="openSwitcherBtn" type="button">Switch / Add Profile</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Soft Rain">🌧</button>
       <button class="icon-btn" id="themeBtn" title="Toggle Night Mode">🌙</button>
     </div>
   </header>
 
   <main class="main-wrap">
-    <!-- INTERFACE 0: INTERNAL PROFILE LOGIN / CREATE -->
+    <!-- INTERFACE 0: PROFILE SWITCHER & ADD PROFILE -->
     <section class="screen active" id="authScreen">
       <div class="card auth-card">
-        <h1 class="card-title">Study Nest Profiles</h1>
-        <p class="card-subtitle">Each email can register only one profile on this device.</p>
+        <div class="auth-top-bar">
+          <div>
+            <h1 class="card-title" style="margin-bottom: 4px;">Profiles</h1>
+            <p class="card-subtitle" style="margin-bottom: 0;">Switch between profiles or add a new one (1 profile per email).</p>
+          </div>
+          <button type="button" class="small-btn hidden" id="backFromAuthBtn">← Back</button>
+        </div>
 
-        <div class="auth-tabs">
-          <button type="button" class="auth-tab active" id="tabLoginBtn">Log In</button>
-          <button type="button" class="auth-tab" id="tabCreateBtn">Create Profile</button>
+        <div id="savedProfilesBlock" class="hidden" style="margin-top: 14px;">
+          <div class="field-label"><span>Saved profiles on this browser</span></div>
+          <div class="saved-profiles-list" id="savedProfilesList"></div>
+        </div>
+
+        <div class="auth-tabs" style="margin-top: 16px;">
+          <button type="button" class="auth-tab active" id="tabLoginBtn">Switch by Email</button>
+          <button type="button" class="auth-tab" id="tabCreateBtn">+ Add Profile</button>
         </div>
 
         <div id="loginPanel">
@@ -1157,12 +1192,7 @@
             <input type="email" class="text-input" id="loginEmailInput" placeholder="you@example.com" />
           </div>
           <div class="error-msg" id="loginErrorMsg"></div>
-          <button type="button" class="btn-start" id="loginSubmitBtn">Enter Study Nest</button>
-
-          <div id="savedProfilesBlock" class="hidden" style="margin-top: 20px;">
-            <div class="field-label"><span>Existing profiles on this browser</span></div>
-            <div class="saved-profiles-list" id="savedProfilesList"></div>
-          </div>
+          <button type="button" class="btn-start" id="loginSubmitBtn">Switch to Profile</button>
         </div>
 
         <div id="createPanel" class="hidden">
@@ -1175,7 +1205,7 @@
             <input type="email" class="text-input" id="createEmailInput" placeholder="you@example.com" />
           </div>
           <div class="error-msg" id="createErrorMsg"></div>
-          <button type="button" class="btn-start" id="createSubmitBtn">Create & Start</button>
+          <button type="button" class="btn-start" id="createSubmitBtn">Create & Switch</button>
         </div>
       </div>
     </section>
@@ -1565,7 +1595,8 @@
     const activeProfileName = document.getElementById("activeProfileName");
     const welcomeName = document.getElementById("welcomeName");
     const openAdminNavBtn = document.getElementById("openAdminNavBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
+    const openSwitcherBtn = document.getElementById("openSwitcherBtn");
+    const backFromAuthBtn = document.getElementById("backFromAuthBtn");
 
     const tabLoginBtn = document.getElementById("tabLoginBtn");
     const tabCreateBtn = document.getElementById("tabCreateBtn");
@@ -1651,7 +1682,8 @@
 
     // Screen Navigation
     function showScreen(targetScreen) {
-      if (!getCurrentProfile() && targetScreen !== authScreen) {
+      const hasProfile = Boolean(getCurrentProfile());
+      if (!hasProfile && targetScreen !== authScreen) {
         targetScreen = authScreen;
       }
       if (targetScreen === adminScreen && !isAdminUser()) {
@@ -1663,13 +1695,18 @@
       targetScreen.classList.add("active");
       openBookNavBtn.classList.toggle("active-screen", targetScreen === bookScreen);
       openAdminNavBtn.classList.toggle("active-screen", targetScreen === adminScreen);
-      signedInNav.classList.toggle("hidden", targetScreen === authScreen);
-      if (targetScreen === adminScreen) {
+      openSwitcherBtn.classList.toggle("active-screen", targetScreen === authScreen);
+      signedInNav.classList.toggle("hidden", !hasProfile || targetScreen === focusScreen);
+      backFromAuthBtn.classList.toggle("hidden", !hasProfile);
+
+      if (targetScreen === authScreen) {
+        renderSavedProfiles();
+      } else if (targetScreen === adminScreen) {
         renderAdminPanel();
       }
     }
 
-    // Profile Auth UI
+    // Profile Switcher & Add Profile UI
     function setAuthTab(tabName) {
       const isLogin = tabName === "login";
       tabLoginBtn.classList.toggle("active", isLogin);
@@ -1692,8 +1729,9 @@
       savedProfilesBlock.classList.remove("hidden");
       savedProfilesList.innerHTML = "";
       list.forEach((p) => {
+        const isCurrent = normalizeEmail(p.email) === activeEmail;
         const row = document.createElement("div");
-        row.className = "saved-profile-item";
+        row.className = `saved-profile-item ${isCurrent ? "current-profile" : ""}`;
 
         const meta = document.createElement("div");
         meta.className = "saved-profile-meta";
@@ -1705,13 +1743,20 @@
         emailEl.textContent = p.email;
         meta.append(nameEl, emailEl);
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "small-btn";
-        btn.textContent = "Log In";
-        btn.addEventListener("click", () => loginWithEmail(p.email));
+        if (isCurrent) {
+          const badge = document.createElement("span");
+          badge.className = "active-tag";
+          badge.textContent = "Active";
+          row.append(meta, badge);
+        } else {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "small-btn";
+          btn.textContent = "Switch";
+          btn.addEventListener("click", () => loginWithEmail(p.email));
+          row.append(meta, btn);
+        }
 
-        row.append(meta, btn);
         savedProfilesList.appendChild(row);
       });
     }
@@ -1735,9 +1780,14 @@
         return;
       }
       if (!profiles[email]) {
-        loginErrorMsg.textContent = "No profile found with this email. Switch to Create Profile.";
+        loginErrorMsg.textContent = "No profile found with this email. Use + Add Profile to create one.";
         return;
       }
+      clearInterval(tickInterval);
+      inBreak = false;
+      isPaused = false;
+      document.body.classList.remove("break-active");
+
       activeEmail = email;
       localStorage.setItem(STORAGE_KEYS.activeEmail, email);
       loginErrorMsg.textContent = "";
@@ -1772,6 +1822,11 @@
         return;
       }
 
+      clearInterval(tickInterval);
+      inBreak = false;
+      isPaused = false;
+      document.body.classList.remove("break-active");
+
       profiles[email] = createDefaultUserState(name, email);
       saveProfilesStore();
       activeEmail = email;
@@ -1785,16 +1840,15 @@
       showScreen(setupScreen);
     });
 
-    logoutBtn.addEventListener("click", () => {
-      clearInterval(tickInterval);
-      inBreak = false;
-      isPaused = false;
-      document.body.classList.remove("break-active");
-      activeEmail = "";
-      localStorage.removeItem(STORAGE_KEYS.activeEmail);
-      renderSavedProfiles();
+    openSwitcherBtn.addEventListener("click", () => {
+      if (!getCurrentProfile() || focusScreen.classList.contains("active")) return;
       setAuthTab("login");
       showScreen(authScreen);
+    });
+
+    backFromAuthBtn.addEventListener("click", () => {
+      if (!getCurrentProfile()) return;
+      showScreen(setupScreen);
     });
 
     brandHomeBtn.addEventListener("click", () => {
@@ -1854,7 +1908,7 @@
         const switchBtn = document.createElement("button");
         switchBtn.type = "button";
         switchBtn.className = "small-btn";
-        switchBtn.textContent = "Open";
+        switchBtn.textContent = "Switch";
         switchBtn.addEventListener("click", () => loginWithEmail(p.email));
 
         actions.appendChild(switchBtn);
@@ -1865,8 +1919,14 @@
           delBtn.className = "small-btn danger-btn";
           delBtn.textContent = "Delete";
           delBtn.addEventListener("click", () => {
-            delete profiles[normalizeEmail(p.email)];
+            const targetKey = normalizeEmail(p.email);
+            delete profiles[targetKey];
             saveProfilesStore();
+            if (activeEmail === targetKey) {
+              activeEmail = normalizeEmail(ADMIN_EMAIL);
+              localStorage.setItem(STORAGE_KEYS.activeEmail, activeEmail);
+              syncProfileUI();
+            }
             renderSavedProfiles();
             renderAdminPanel();
           });
