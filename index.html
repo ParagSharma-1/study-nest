@@ -191,7 +191,7 @@
       margin: 0 auto;
     }
 
-    .auth-top-bar {
+    .screen-top-bar {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -1180,7 +1180,7 @@
     <!-- INTERFACE 0: PROFILE SWITCHER & ADD PROFILE -->
     <section class="screen active" id="authScreen">
       <div class="card auth-card">
-        <div class="auth-top-bar">
+        <div class="screen-top-bar">
           <div>
             <h1 class="card-title" style="margin-bottom: 4px;">Profiles</h1>
             <p class="card-subtitle" style="margin-bottom: 0;">Search, switch between profiles, or add a new one (1 profile per email).</p>
@@ -1337,8 +1337,13 @@
     <!-- INTERFACE 3: SESSION SUMMARY & JOURNAL ENTRY -->
     <section class="screen" id="summaryScreen">
       <div class="card summary-card">
-        <h2 class="card-title" id="summaryHeading">Session Complete</h2>
-        <p class="card-subtitle" id="summarySubtext">Write a short note for your Study Book.</p>
+        <div class="screen-top-bar">
+          <div>
+            <h2 class="card-title" id="summaryHeading">Session Complete</h2>
+            <p class="card-subtitle" id="summarySubtext" style="margin-bottom: 0;">Write a short note for your Study Book.</p>
+          </div>
+          <button type="button" class="small-btn" id="backFromSummaryBtn">← Back</button>
+        </div>
 
         <div class="summary-stats">
           <div class="summary-box">
@@ -1415,7 +1420,7 @@
               <button type="button" class="small-btn" id="replayTypewriterBtn">▶ Replay Typing</button>
               <button type="button" class="small-btn" id="exportBookBtn">⬇ Export .TXT</button>
               <button type="button" class="small-btn" id="clearBookBtn">Clear All</button>
-              <button type="button" class="small-btn" id="backFromBookBtn">← Setup</button>
+              <button type="button" class="small-btn" id="backFromBookBtn">← Back</button>
             </div>
           </div>
 
@@ -1432,7 +1437,7 @@
             <h2 class="card-title" style="margin-bottom: 2px;">Study Nest Admin</h2>
             <p class="card-subtitle" style="margin-bottom: 0;">Signed in as paragsharma110111@gmail.com</p>
           </div>
-          <button type="button" class="small-btn" id="backFromAdminBtn">← Setup</button>
+          <button type="button" class="small-btn" id="backFromAdminBtn">← Back</button>
         </div>
 
         <div class="admin-stats-grid">
@@ -1619,12 +1624,16 @@
     const bookScreen = document.getElementById("bookScreen");
     const adminScreen = document.getElementById("adminScreen");
 
+    const allScreens = [authScreen, setupScreen, focusScreen, summaryScreen, bookScreen, adminScreen];
+    let screenHistory = [];
+
     const signedInNav = document.getElementById("signedInNav");
     const activeProfileName = document.getElementById("activeProfileName");
     const welcomeName = document.getElementById("welcomeName");
     const openAdminNavBtn = document.getElementById("openAdminNavBtn");
     const openSwitcherBtn = document.getElementById("openSwitcherBtn");
     const backFromAuthBtn = document.getElementById("backFromAuthBtn");
+    const backFromSummaryBtn = document.getElementById("backFromSummaryBtn");
 
     const tabLoginBtn = document.getElementById("tabLoginBtn");
     const tabCreateBtn = document.getElementById("tabCreateBtn");
@@ -1712,8 +1721,13 @@
     const todoList = document.getElementById("todoList");
     const taskCounter = document.getElementById("taskCounter");
 
-    // Screen Navigation
-    function showScreen(targetScreen) {
+    function getActiveScreen() {
+      return allScreens.find((s) => s.classList.contains("active")) || null;
+    }
+
+    // Screen Navigation with History
+    function showScreen(targetScreen, options = {}) {
+      const { pushHistory = true } = options;
       const hasProfile = Boolean(getCurrentProfile());
       if (!hasProfile && targetScreen !== authScreen) {
         targetScreen = authScreen;
@@ -1721,7 +1735,13 @@
       if (targetScreen === adminScreen && !isAdminUser()) {
         targetScreen = setupScreen;
       }
-      [authScreen, setupScreen, focusScreen, summaryScreen, bookScreen, adminScreen].forEach((s) => {
+
+      const currentScreen = getActiveScreen();
+      if (pushHistory && currentScreen && currentScreen !== targetScreen) {
+        screenHistory.push(currentScreen);
+      }
+
+      allScreens.forEach((s) => {
         s.classList.remove("active");
       });
       targetScreen.classList.add("active");
@@ -1736,6 +1756,22 @@
       } else if (targetScreen === adminScreen) {
         renderAdminPanel();
       }
+    }
+
+    function goBackScreen(fallbackScreen = setupScreen) {
+      if (!getCurrentProfile()) {
+        showScreen(authScreen, { pushHistory: false });
+        return;
+      }
+      while (screenHistory.length > 0) {
+        const prev = screenHistory.pop();
+        if (prev && prev !== getActiveScreen() && prev !== focusScreen) {
+          if (prev === adminScreen && !isAdminUser()) continue;
+          showScreen(prev, { pushHistory: false });
+          return;
+        }
+      }
+      showScreen(fallbackScreen, { pushHistory: false });
     }
 
     // Profile Switcher, Search & Add Profile UI
@@ -1841,7 +1877,7 @@
       loginErrorMsg.textContent = "";
       loginEmailInput.value = "";
       syncProfileUI();
-      showScreen(setupScreen);
+      showScreen(setupScreen, { pushHistory: false });
     }
 
     loginSubmitBtn.addEventListener("click", () => loginWithEmail(loginEmailInput.value));
@@ -1885,7 +1921,7 @@
       createEmailInput.value = "";
       renderSavedProfiles();
       syncProfileUI();
-      showScreen(setupScreen);
+      showScreen(setupScreen, { pushHistory: false });
     });
 
     openSwitcherBtn.addEventListener("click", () => {
@@ -1894,10 +1930,8 @@
       showScreen(authScreen);
     });
 
-    backFromAuthBtn.addEventListener("click", () => {
-      if (!getCurrentProfile()) return;
-      showScreen(setupScreen);
-    });
+    backFromAuthBtn.addEventListener("click", () => goBackScreen(setupScreen));
+    backFromSummaryBtn.addEventListener("click", () => goBackScreen(setupScreen));
 
     brandHomeBtn.addEventListener("click", () => {
       if (!getCurrentProfile() || focusScreen.classList.contains("active")) return;
@@ -1916,8 +1950,8 @@
       showScreen(adminScreen);
     });
 
-    backFromBookBtn.addEventListener("click", () => showScreen(setupScreen));
-    backFromAdminBtn.addEventListener("click", () => showScreen(setupScreen));
+    backFromBookBtn.addEventListener("click", () => goBackScreen(setupScreen));
+    backFromAdminBtn.addEventListener("click", () => goBackScreen(setupScreen));
 
     // Admin Panel Logic
     function renderAdminPanel() {
@@ -2281,7 +2315,7 @@
       inBreak = false;
       isPaused = false;
       document.body.classList.remove("break-active");
-      showScreen(summaryScreen);
+      showScreen(summaryScreen, { pushHistory: false });
       document.title = "Session Summary — Study Nest";
 
       const loggedSec = mode === "timer"
@@ -2522,7 +2556,7 @@
     });
 
     skipJournalBtn.addEventListener("click", () => {
-      showScreen(setupScreen);
+      showScreen(setupScreen, { pushHistory: false });
       document.title = "Study Nest — Focus Timer, Stopwatch & Study Book (V9)";
     });
 
@@ -2569,9 +2603,9 @@
     renderSavedProfiles();
     if (getCurrentProfile()) {
       syncProfileUI();
-      showScreen(setupScreen);
+      showScreen(setupScreen, { pushHistory: false });
     } else {
-      showScreen(authScreen);
+      showScreen(authScreen, { pushHistory: false });
     }
   </script>
 </body>
