@@ -61,6 +61,26 @@
       background-color: #162926;
     }
 
+    /* Visual Hierarchy Helpers */
+    .section-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--smalt-blue);
+      margin-bottom: 6px;
+    }
+
+    body.dark-mode .section-eyebrow {
+      color: var(--harvest-gold);
+    }
+
+    .panel-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 18px 0;
+    }
+
     /* Top Navigation Bar */
     .navbar {
       width: 100%;
@@ -78,9 +98,9 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 1.08rem;
-      letter-spacing: -0.01em;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
       color: var(--smalt-blue);
       cursor: pointer;
     }
@@ -313,16 +333,18 @@
     }
 
     .card-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
       margin-bottom: 6px;
+      line-height: 1.2;
     }
 
     .card-subtitle {
       font-size: 0.9rem;
       color: var(--ink-muted);
       margin-bottom: 20px;
+      line-height: 1.45;
     }
 
     .segmented {
@@ -544,31 +566,197 @@
       background: var(--hampton);
     }
 
-    /* Right Card: Plant & Tasks */
+    /* Right Card: Daily Goal, 7-Day Summary, Plant & Tasks */
     .side-card {
       display: flex;
       flex-direction: column;
+      gap: 16px;
+    }
+
+    .goal-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+    }
+
+    .goal-top {
+      display: flex;
       justify-content: space-between;
-      gap: 20px;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .goal-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .goal-metrics {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--smalt-blue);
+    }
+
+    body.dark-mode .goal-metrics {
+      color: var(--harvest-gold);
+    }
+
+    .goal-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 99px;
+      background: var(--border);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .goal-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--sea-nymph);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .goal-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .goal-adjust-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      line-height: 1;
+    }
+
+    .mini-step-btn:hover {
+      background: var(--hampton);
+    }
+
+    .weekly-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+    }
+
+    .weekly-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .weekly-header h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .weekly-total {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .weekly-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 78px;
+      padding-top: 6px;
+    }
+
+    .day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .day-bar-wrap {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(81, 128, 161, 0.08);
+      border-radius: 6px;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .day-bar-fill {
+      width: 100%;
+      min-height: 3px;
+      height: 4%;
+      background: var(--smalt-blue);
+      border-radius: 4px;
+      transition: height 0.25s ease;
+    }
+
+    body.dark-mode .day-bar-fill {
+      background: var(--harvest-gold);
+    }
+
+    .day-col.today .day-bar-fill {
+      background: var(--sea-nymph);
+    }
+
+    .day-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .day-col.today .day-label {
+      color: var(--ink);
+    }
+
+    .day-mins {
+      font-size: 0.66rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .plant-panel {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 15px 16px;
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .plant-info h3 {
-      font-size: 0.95rem;
-      margin-bottom: 3px;
+      font-size: 0.92rem;
+      margin-bottom: 2px;
     }
 
     .plant-info p {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--ink-muted);
     }
 
@@ -582,7 +770,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       margin-bottom: 10px;
     }
@@ -590,7 +778,7 @@
     .todo-form {
       display: flex;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .todo-input {
@@ -619,7 +807,7 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      max-height: 200px;
+      max-height: 155px;
       overflow-y: auto;
     }
 
@@ -737,9 +925,9 @@
     }
 
     .focus-time {
-      font-size: 4.4rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
+      font-size: 4.5rem;
+      font-weight: 800;
+      letter-spacing: -0.035em;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
       line-height: 1;
@@ -1182,6 +1370,7 @@
       <div class="card auth-card">
         <div class="screen-top-bar">
           <div>
+            <div class="section-eyebrow">Account Access</div>
             <h1 class="card-title" style="margin-bottom: 4px;">Profiles</h1>
             <p class="card-subtitle" style="margin-bottom: 0;">Search, switch between profiles, or add a new one (1 profile per email).</p>
           </div>
@@ -1230,6 +1419,7 @@
     <section class="screen" id="setupScreen">
       <div class="setup-grid">
         <div class="card">
+          <div class="section-eyebrow">Session Builder</div>
           <h1 class="card-title">Welcome back, <span id="welcomeName">Student</span></h1>
           <p class="card-subtitle">Choose Timer or Stopwatch and configure your breaks before starting.</p>
 
@@ -1252,7 +1442,10 @@
             </div>
           </div>
 
+          <hr class="panel-divider" />
+
           <div class="field-group">
+            <div class="section-eyebrow">Break Plan</div>
             <div class="two-col-inputs">
               <div class="stepper-box">
                 <span class="stepper-label">Break count</span>
@@ -1289,13 +1482,44 @@
         </div>
 
         <div class="card side-card">
-          <div class="plant-panel">
-            <svg id="plantSvg" width="64" height="60" viewBox="0 0 80 70"></svg>
-            <div class="plant-info">
-              <h3 id="plantStage">Cozy Seed</h3>
-              <p id="plantDesc">Finish sessions to grow your plant.</p>
+          <div>
+            <div class="section-eyebrow">Progress &amp; Rhythm</div>
+
+            <div class="goal-panel" style="margin-bottom: 12px;">
+              <div class="goal-top">
+                <span class="goal-title">🎯 Daily Focus Goal</span>
+                <span class="goal-metrics" id="dailyGoalText">0 / 120m (0%)</span>
+              </div>
+              <div class="goal-track">
+                <div class="goal-fill" id="dailyGoalBar"></div>
+              </div>
+              <div class="goal-controls">
+                <span>Target: <strong id="dailyGoalTargetLabel">120m</strong></span>
+                <div class="goal-adjust-group">
+                  <button type="button" class="mini-step-btn" id="goalMinusBtn" title="Decrease daily goal">−</button>
+                  <button type="button" class="mini-step-btn" id="goalPlusBtn" title="Increase daily goal">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="weekly-panel" style="margin-bottom: 12px;">
+              <div class="weekly-header">
+                <h3>📅 7-Day Study Summary</h3>
+                <span class="weekly-total" id="weeklySummaryTotal">0m · 0 sessions</span>
+              </div>
+              <div class="weekly-bars" id="weeklySummaryBars"></div>
+            </div>
+
+            <div class="plant-panel">
+              <svg id="plantSvg" width="60" height="56" viewBox="0 0 80 70"></svg>
+              <div class="plant-info">
+                <h3 id="plantStage">Cozy Seed</h3>
+                <p id="plantDesc">Finish sessions to grow your plant.</p>
+              </div>
             </div>
           </div>
+
+          <hr class="panel-divider" style="margin: 2px 0;" />
 
           <div class="todo-wrap">
             <div class="todo-header">
@@ -1339,6 +1563,7 @@
       <div class="card summary-card">
         <div class="screen-top-bar">
           <div>
+            <div class="section-eyebrow">Post-Session Check-In</div>
             <h2 class="card-title" id="summaryHeading">Session Complete</h2>
             <p class="card-subtitle" id="summarySubtext" style="margin-bottom: 0;">Write a short note for your Study Book.</p>
           </div>
@@ -1378,7 +1603,7 @@
 
         <div class="action-row">
           <button type="button" class="btn-start" id="saveEntryBtn">Save to Study Book</button>
-          <button type="button" class="btn-secondary-action" id="skipJournalBtn">Skip & Return</button>
+          <button type="button" class="btn-secondary-action" id="skipJournalBtn">Skip &amp; Return</button>
         </div>
       </div>
     </section>
@@ -1413,6 +1638,7 @@
         <div class="book-entries-card">
           <div class="book-toolbar">
             <div>
+              <div class="section-eyebrow">Reflection Archive</div>
               <h2 class="card-title" style="margin-bottom: 2px;">Session Entries</h2>
               <p class="card-subtitle" style="margin-bottom: 0;">Your reflections from past focus sessions.</p>
             </div>
@@ -1434,6 +1660,7 @@
       <div class="card admin-card">
         <div class="book-toolbar">
           <div>
+            <div class="section-eyebrow">Administration</div>
             <h2 class="card-title" style="margin-bottom: 2px;">Study Nest Admin</h2>
             <p class="card-subtitle" style="margin-bottom: 0;">Signed in as paragsharma110111@gmail.com</p>
           </div>
@@ -1554,15 +1781,53 @@
       return nameMatch || emailMatch;
     }
 
+    function getDateKey(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
     // Profiles Store (1 profile per email)
     let profiles = JSON.parse(localStorage.getItem(STORAGE_KEYS.profiles)) || {};
     let activeEmail = normalizeEmail(localStorage.getItem(STORAGE_KEYS.activeEmail));
+
+    function ensureProfileAnalytics(profile) {
+      if (!profile.stats) {
+        profile.stats = { sessions: 0, streak: 0, lastDate: null };
+      }
+      if (typeof profile.dailyGoalMinutes !== "number" || profile.dailyGoalMinutes < 15) {
+        profile.dailyGoalMinutes = 120;
+      }
+      if (!profile.activityByDate || typeof profile.activityByDate !== "object") {
+        profile.activityByDate = {};
+      }
+      if (!Array.isArray(profile.todos)) {
+        profile.todos = [];
+      }
+      if (!profile.book) {
+        profile.book = {
+          title: `${profile.name}'s Study Book`,
+          color: "#5180A1",
+          typewriter: true,
+          entries: []
+        };
+      }
+      if (!Array.isArray(profile.book.entries)) {
+        profile.book.entries = [];
+      }
+    }
+
+    Object.values(profiles).forEach(ensureProfileAnalytics);
 
     function createDefaultUserState(name, email) {
       return {
         name,
         email,
         createdAt: new Date().toISOString(),
+        dailyGoalMinutes: 120,
+        activityByDate: {},
         stats: { sessions: 0, streak: 0, lastDate: null },
         todos: [],
         book: {
@@ -1580,6 +1845,7 @@
 
     function getCurrentProfile() {
       if (!activeEmail || !profiles[activeEmail]) return null;
+      ensureProfileAnalytics(profiles[activeEmail]);
       return profiles[activeEmail];
     }
 
@@ -1668,6 +1934,14 @@
     const intentionInput = document.getElementById("intentionInput");
     const beginSessionBtn = document.getElementById("beginSessionBtn");
 
+    const dailyGoalText = document.getElementById("dailyGoalText");
+    const dailyGoalBar = document.getElementById("dailyGoalBar");
+    const dailyGoalTargetLabel = document.getElementById("dailyGoalTargetLabel");
+    const goalMinusBtn = document.getElementById("goalMinusBtn");
+    const goalPlusBtn = document.getElementById("goalPlusBtn");
+    const weeklySummaryTotal = document.getElementById("weeklySummaryTotal");
+    const weeklySummaryBars = document.getElementById("weeklySummaryBars");
+
     const focusStatus = document.getElementById("focusStatus");
     const focusDisplay = document.getElementById("focusDisplay");
     const focusTaskLabel = document.getElementById("focusTaskLabel");
@@ -1755,6 +2029,8 @@
         renderSavedProfiles();
       } else if (targetScreen === adminScreen) {
         renderAdminPanel();
+      } else if (targetScreen === setupScreen && hasProfile) {
+        renderGoalAndWeeklySummary();
       }
     }
 
@@ -1854,6 +2130,7 @@
       applyBookTheme();
       updateBookCounters();
       renderStats();
+      renderGoalAndWeeklySummary();
       renderTodos();
     }
 
@@ -2126,6 +2403,101 @@
       }
     });
 
+    // Daily Focus Goal & 7-Day Study Summary (All Profiles)
+    function logFocusActivity(secondsLogged, incrementSessionCount = false) {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      const mins = Math.max(0, Math.round(secondsLogged / 60));
+      const todayKey = getDateKey(0);
+      const dayEntry = profile.activityByDate[todayKey] || { minutes: 0, sessions: 0 };
+      dayEntry.minutes += mins;
+      if (incrementSessionCount) {
+        dayEntry.sessions += 1;
+      }
+      profile.activityByDate[todayKey] = dayEntry;
+      saveProfilesStore();
+      renderGoalAndWeeklySummary();
+    }
+
+    function renderGoalAndWeeklySummary() {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+
+      const targetMins = profile.dailyGoalMinutes || 120;
+      const todayKey = getDateKey(0);
+      const todayEntry = profile.activityByDate[todayKey] || { minutes: 0, sessions: 0 };
+      const todayMins = todayEntry.minutes || 0;
+      const pct = Math.min(100, Math.round((todayMins / targetMins) * 100));
+
+      dailyGoalText.textContent = `${todayMins} / ${targetMins}m (${pct}%)`;
+      dailyGoalTargetLabel.textContent = `${targetMins}m`;
+      dailyGoalBar.style.width = `${pct}%`;
+
+      const days = [];
+      for (let offset = -6; offset <= 0; offset++) {
+        const key = getDateKey(offset);
+        const dateObj = new Date(Date.now() + offset * 86400000);
+        const label = dateObj.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2);
+        const data = profile.activityByDate[key] || { minutes: 0, sessions: 0 };
+        days.push({
+          key,
+          label,
+          minutes: data.minutes || 0,
+          sessions: data.sessions || 0,
+          isToday: offset === 0
+        });
+      }
+
+      const weekMinutes = days.reduce((sum, d) => sum + d.minutes, 0);
+      const weekSessions = days.reduce((sum, d) => sum + d.sessions, 0);
+      const maxDayMins = Math.max(30, ...days.map((d) => d.minutes));
+
+      weeklySummaryTotal.textContent = `${weekMinutes}m · ${weekSessions} sessions`;
+      weeklySummaryBars.innerHTML = "";
+
+      days.forEach((d) => {
+        const col = document.createElement("div");
+        col.className = `day-col ${d.isToday ? "today" : ""}`;
+        col.title = `${d.key}: ${d.minutes}m (${d.sessions} sessions)`;
+
+        const barWrap = document.createElement("div");
+        barWrap.className = "day-bar-wrap";
+
+        const barFill = document.createElement("div");
+        barFill.className = "day-bar-fill";
+        const heightPct = d.minutes > 0 ? Math.max(12, Math.round((d.minutes / maxDayMins) * 100)) : 4;
+        barFill.style.height = `${heightPct}%`;
+        barWrap.appendChild(barFill);
+
+        const minsEl = document.createElement("span");
+        minsEl.className = "day-mins";
+        minsEl.textContent = `${d.minutes}m`;
+
+        const dayEl = document.createElement("span");
+        dayEl.className = "day-label";
+        dayEl.textContent = d.isToday ? "Now" : d.label;
+
+        col.append(barWrap, minsEl, dayEl);
+        weeklySummaryBars.appendChild(col);
+      });
+    }
+
+    goalMinusBtn.addEventListener("click", () => {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      profile.dailyGoalMinutes = Math.max(15, (profile.dailyGoalMinutes || 120) - 15);
+      saveProfilesStore();
+      renderGoalAndWeeklySummary();
+    });
+
+    goalPlusBtn.addEventListener("click", () => {
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      profile.dailyGoalMinutes = Math.min(600, (profile.dailyGoalMinutes || 120) + 15);
+      saveProfilesStore();
+      renderGoalAndWeeklySummary();
+    });
+
     // Stats & Desk Plant
     function renderStats() {
       const profile = getCurrentProfile();
@@ -2352,6 +2724,7 @@
               focusRemainingSec--;
             } else {
               recordCompletedSession();
+              logFocusActivity(focusTotalSec, true);
               showSummary(true);
               return;
             }
@@ -2401,8 +2774,14 @@
     });
 
     endSessionBtn.addEventListener("click", () => {
+      const loggedSec = mode === "timer"
+        ? Math.max(0, focusTotalSec - focusRemainingSec)
+        : stopwatchElapsedSec;
       if (mode === "stopwatch" && stopwatchElapsedSec >= 60) {
         recordCompletedSession();
+        logFocusActivity(loggedSec, true);
+      } else if (loggedSec >= 30) {
+        logFocusActivity(loggedSec, false);
       }
       showSummary(false);
     });
